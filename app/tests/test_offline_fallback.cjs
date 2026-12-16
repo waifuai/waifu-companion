@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { readFileSync } = require('node:fs');
+const { readFileSync, readdirSync } = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
@@ -28,10 +28,16 @@ function runtime({ provider = null, withEngine = true, locale = 'en', withPrompt
     vm.runInContext(readFileSync(path.join(__dirname, '../../i18n/chat_prompts.js'), 'utf8'), context);
   }
   if (withEngine) {
-    // The page loads the shared conversation engine before the app adapter.
-    vm.runInContext(readFileSync(path.join(__dirname, '../scripts/local_dialog_core.js'), 'utf8'), context);
-    vm.runInContext(readFileSync(path.join(__dirname, '../scripts/local_dialog_en.js'), 'utf8'), context);
-    vm.runInContext(readFileSync(path.join(__dirname, '../scripts/local_fallback_engine.js'), 'utf8'), context);
+    // The page loads the shared conversation engine (core first, then every
+    // language pack) before the app adapter.
+    const scriptsDir = path.join(__dirname, '../scripts');
+    const dialogFiles = readdirSync(scriptsDir)
+      .filter(f => f.startsWith('local_dialog_') && f.endsWith('.js'))
+      .sort((a, b) => (a.includes('core') ? -1 : b.includes('core') ? 1 : a.localeCompare(b)));
+    for (const f of dialogFiles) {
+      vm.runInContext(readFileSync(path.join(scriptsDir, f), 'utf8'), context);
+    }
+    vm.runInContext(readFileSync(path.join(scriptsDir, 'local_fallback_engine.js'), 'utf8'), context);
   }
   vm.runInContext(readFileSync(path.join(__dirname, '../scripts/ai_interface.js'), 'utf8'), context);
   if (provider) {
@@ -103,14 +109,21 @@ test('missing engine degrades to the standard connection error', async () => {
 test('fallback replies follow the requested reply language across every locale', () => {
   const catalog = require('../../i18n/i18n.js').locales().map(l => l.code);
   const r = runtime();
-  const dicts = r.window.ChatPrompts.dictionaries;
+  const dialog = r.window.LocalDialog;
   for (const code of catalog) {
-    const greeting = r.window.LocalFallbackEngine.getResponse('hello', code);
+    // Every catalog locale now has a dialog pack; greet it in its own words
+    // (first alternative of the pack's greeting pattern) and expect the
+    // engine's greeting reply in that language.
+    assert.equal(dialog.hasPack(code), true, code);
+    const greetingRule = dialog.getPack(code).rules.find(rule => rule.id === 'greeting');
+    const probe = greetingRule.p[0].p.replace(/^\(|\)$/g, '').split('|')[0];
+    const greeting = r.window.LocalFallbackEngine.getResponse(probe, code);
     assert.equal(greeting.isFallback, true, code);
-    // English is answered by the conversation engine; every other locale still
-    // gets its authored one-line greeting until a dialog pack exists for it.
-    if (code === 'en') assert.equal(greeting.intent, 'greeting', code);
-    else assert.equal(greeting.reply, dicts[code]['offline.greeting'], code);
+    assert.equal(greeting.engine, 'local-dialog-v4', code);
+    assert.equal(greeting.intent, 'greeting', `${code}: ${probe}`);
+    assert.equal(greeting.pattern, 'offline.greeting', code);
+    assert.ok(greeting.reply.length > 0, code);
+    assert.doesNotMatch(greeting.reply, /[{}]/, code);
   }
 });
 
@@ -118,7 +131,11 @@ test('a localized fallback is returned when the LLM fails in that language', asy
   const r = runtime();
   const reply = await r.context.getAIResponse('bonjour', 'fr-FR', { stream: false });
   assert.equal(reply.isFallback, true);
-  assert.equal(reply.reply, r.window.ChatPrompts.dictionaries.fr['offline.greeting']);
+  // The fr pack's greeting line is the dictionary line, tidied by the
+  // engine's finalize() (no space before ! or ?).
+  const expected = r.window.ChatPrompts.dictionaries.fr['offline.greeting'].replace(/\s+([!?.,;])/g, '$1');
+  assert.equal(reply.reply, expected);
+  assert.equal(reply.pattern, 'offline.greeting');
 });
 
 test('missing prompt bundle still yields inline English fallback text', () => {

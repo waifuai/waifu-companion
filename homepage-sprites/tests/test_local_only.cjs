@@ -25,8 +25,11 @@ function client(locale = 'en') {
   ctx.window.ConversationBudget = require('../context_budget.js');
   vm.runInContext(fs.readFileSync(i18nAt('chat_prompts.js'), 'utf8'), ctx);
   vm.runInContext(fs.readFileSync(path.join(root, 'prompt_translations.js'), 'utf8'), ctx);
-  vm.runInContext(fs.readFileSync(path.join(root, 'local_dialog_core.js'), 'utf8'), ctx);
-  vm.runInContext(fs.readFileSync(path.join(root, 'local_dialog_en.js'), 'utf8'), ctx);
+  // Core first, then every language pack, as the page loads them.
+  const dialogFiles = fs.readdirSync(root)
+    .filter(f => f.startsWith('local_dialog_') && f.endsWith('.js'))
+    .sort((a, b) => (a.includes('core') ? -1 : b.includes('core') ? 1 : a.localeCompare(b)));
+  for (const f of dialogFiles) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx);
   vm.runInContext(fs.readFileSync(path.join(root, 'local_fallback_engine.js'), 'utf8'), ctx);
   vm.runInContext(fs.readFileSync(path.join(root, 'chat.js'), 'utf8') + '\nthis.chat = Chat;', ctx);
   ctx.WaifuI18n = { locale };
@@ -127,12 +130,19 @@ test('each built-in persona gives the same intent a distinct voice', () => {
   assert.match(engine.getResponse('who are you', 'English', 'aurora').reply, /Aurora/);
 });
 
-test('local replies use the reply language bundle, including persona flair', () => {
+test('local replies use the reply language pack, including persona voice', () => {
   const { ctx } = client('fr');
   const engine = ctx.window.LocalFallbackEngine;
-  assert.match(engine.getResponse('bonjour', 'French', 'aurora').reply, /^Salut !/);
-  assert.match(engine.getResponse('bonjour', 'French', 'tsundere').reply, /^Hum ! Ce n'est pas que/);
-  assert.match(engine.getResponse('bonjour', 'French', 'study').reply, /^D'accord, procédons étape par étape\./);
+  // French answers come from the fr dialog pack (its greeting line is the
+  // dictionary's), and the tsundere/study greeting voices carry the pack's
+  // persona flair lead-ins.
+  const aurora = engine.getResponse('bonjour', 'French', 'aurora');
+  assert.match(aurora.reply, /^Salut/);
+  assert.equal(aurora.intent, 'greeting');
+  assert.equal(aurora.pattern, 'offline.greeting');
+  assert.equal(aurora.engine, 'local-dialog-v4');
+  assert.match(engine.getResponse('bonjour', 'French', 'tsundere').reply, /^Hum/);
+  assert.match(engine.getResponse('bonjour', 'French', 'study').reply, /^Réfléchissons/);
 });
 
 test('locale strings no longer promise cloud inference or pictures', () => {

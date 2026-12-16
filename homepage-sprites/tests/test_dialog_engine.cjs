@@ -28,8 +28,11 @@ function client(locale = 'en') {
     .map(rel => path.join(root, rel)).find(file => fs.existsSync(file));
   vm.runInContext(fs.readFileSync(prompts, 'utf8'), ctx);
   vm.runInContext(fs.readFileSync(path.join(root, 'prompt_translations.js'), 'utf8'), ctx);
-  vm.runInContext(fs.readFileSync(path.join(root, 'local_dialog_core.js'), 'utf8'), ctx);
-  vm.runInContext(fs.readFileSync(path.join(root, 'local_dialog_en.js'), 'utf8'), ctx);
+  // Core first, then every language pack, as the page loads them.
+  const dialogFiles = fs.readdirSync(root)
+    .filter(f => f.startsWith('local_dialog_') && f.endsWith('.js'))
+    .sort((a, b) => (a.includes('core') ? -1 : b.includes('core') ? 1 : a.localeCompare(b)));
+  for (const f of dialogFiles) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx);
   vm.runInContext(fs.readFileSync(path.join(root, 'local_fallback_engine.js'), 'utf8'), ctx);
   vm.runInContext(fs.readFileSync(path.join(root, 'chat.js'), 'utf8') + '\nthis.chat = Chat;', ctx);
   ctx.WaifuI18n = { locale };
@@ -139,14 +142,16 @@ test('replies are finished sentences: no leaked placeholders, no emoji, chat-siz
   }
 });
 
-test('French still uses the authored French lines with persona flair', () => {
+test('French answers through the French pack with persona voices', () => {
   const { engine } = client('fr');
   const aurora = engine.getResponse('bonjour', 'French', 'aurora');
-  assert.match(aurora.reply, /^Salut !/);
+  assert.match(aurora.reply, /^Salut/);
+  assert.equal(aurora.intent, 'greeting');
   assert.equal(aurora.pattern, 'offline.greeting');
   assert.equal(aurora.engine, 'local-dialog-v4');
-  assert.match(engine.getResponse('bonjour', 'French', 'tsundere').reply, /^Hum ! Ce n'est pas que/);
-  assert.match(engine.getResponse('bonjour', 'French', 'study').reply, /^D'accord, procédons étape par étape\./);
+  assert.match(engine.getResponse('bonjour', 'French', 'tsundere').reply, /^Hum/);
+  assert.match(engine.getResponse('bonjour', 'French', 'study').reply, /^Réfléchissons/);
+  assert.doesNotMatch(engine.getResponse('bonjour', 'French', 'aurora').reply, /[{}]/);
 });
 
 test('a persona switch, an explicit reset, and a new conversation all start fresh', () => {
@@ -180,7 +185,13 @@ test('the shared engine files are byte-identical in the other Sprites copy', () 
     .map(rel => path.resolve(root, rel))
     .find(dir => dir.toLowerCase() !== self && fs.existsSync(path.join(dir, 'local_dialog_en.js')));
   if (!other) return;
-  for (const file of ['local_dialog_core.js', 'local_dialog_en.js', 'local_fallback_engine.js', 'tests/test_dialog_engine.cjs']) {
+  const dialogFiles = fs.readdirSync(root)
+    .filter(f => f.startsWith('local_dialog_') && f.endsWith('.js'))
+    .sort();
+  assert.deepEqual(
+    fs.readdirSync(other).filter(f => f.startsWith('local_dialog_') && f.endsWith('.js')).sort(),
+    dialogFiles, 'dialog file sets differ between the two Sprites copies');
+  for (const file of [...dialogFiles, 'local_fallback_engine.js', 'tests/test_dialog_engine.cjs', 'tests/test_local_only.cjs']) {
     assert.equal(
       fs.readFileSync(path.join(root, file), 'utf8'),
       fs.readFileSync(path.join(other, file), 'utf8'),

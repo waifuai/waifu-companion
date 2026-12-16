@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { readFileSync } = require('node:fs');
+const { readFileSync, readdirSync } = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
@@ -23,9 +23,12 @@ function runtime({ persona = '', corePersona = '', withPrompts = true } = {}) {
   });
   context.WaifuI18n = { locale: 'en' };
   if (withPrompts) vm.runInContext(read('../i18n/chat_prompts.js'), context);
-  // The page loads the shared conversation engine before the app adapter.
-  vm.runInContext(read('scripts/local_dialog_core.js'), context);
-  vm.runInContext(read('scripts/local_dialog_en.js'), context);
+  // The page loads the shared conversation engine (core first, then every
+  // language pack) before the app adapter.
+  const dialogFiles = readdirSync(path.join(ROOT, 'scripts'))
+    .filter(f => f.startsWith('local_dialog_') && f.endsWith('.js'))
+    .sort((a, b) => (a.includes('core') ? -1 : b.includes('core') ? 1 : a.localeCompare(b)));
+  for (const f of dialogFiles) vm.runInContext(read('scripts/' + f), context);
   vm.runInContext(read('scripts/local_fallback_engine.js'), context);
   vm.runInContext(read('scripts/waifu_proxy.js'), context);
   vm.runInContext(read('scripts/ai_interface.js'), context);

@@ -24,18 +24,30 @@ function talk(dialog, messages, options) {
   return messages.map(message => dialog.respond(session, message, Object.assign({ voice: 'companion', name: 'Haru', now }, options)));
 }
 
+// Every dialog pack file in a scripts directory, core first (it defines
+// LocalDialog), the rest alphabetical — the same order the pages load them.
+function dialogFiles(dir) {
+  return fs.readdirSync(dir)
+    .filter(f => f.startsWith('local_dialog_') && f.endsWith('.js'))
+    .sort((a, b) => (a.includes('core') ? -1 : b.includes('core') ? 1 : a.localeCompare(b)));
+}
+function loadDialog(context, dir) {
+  for (const file of dialogFiles(dir)) {
+    vm.runInContext(fs.readFileSync(path.join(dir, file), 'utf8'), context);
+  }
+}
+
 // The main app adapter with the shared prompt bundle, as the page loads it.
 function app({ locale = 'en', persona = '' } = {}) {
   const window = {};
   const context = vm.createContext({ window, console });
   context.WaifuI18n = { locale };
   vm.runInContext(read('i18n/chat_prompts.js'), context);
-  for (const file of ['local_dialog_core.js', 'local_dialog_en.js', 'local_fallback_engine.js']) {
-    vm.runInContext(fs.readFileSync(path.join(SCRIPTS, file), 'utf8'), context);
-  }
+  loadDialog(context, SCRIPTS);
+  vm.runInContext(fs.readFileSync(path.join(SCRIPTS, 'local_fallback_engine.js'), 'utf8'), context);
   window.corePersonaPrompt = '';
   window.userPersonaPrompt = persona;
-  return { engine: window.LocalFallbackEngine, dictionaries: window.ChatPrompts.dictionaries };
+  return { engine: window.LocalFallbackEngine, dictionaries: window.ChatPrompts.dictionaries, dialog: window.LocalDialog };
 }
 
 test('the English pack satisfies the pack contract', () => {
@@ -207,8 +219,19 @@ test('the same conversation always produces the same replies', () => {
   assert.deepEqual(first.map(turn => turn.reply), second.map(turn => turn.reply));
 });
 
-test('the app answers English with the engine and other locales with their authored lines', () => {
-  const { engine, dictionaries } = app();
+test('every locale pack is registered and satisfies the pack contract', () => {
+  const { dialog } = app();
+  const catalog = require('../../i18n/i18n.js').locales().map(l => l.code);
+  const english = dialog.getPack('en');
+  for (const code of catalog) {
+    assert.equal(dialog.hasPack(code), true, code);
+    const problems = dialog.validatePack(dialog.getPack(code), english);
+    assert.equal(problems.length, 0, `${code}:\n${problems.join('\n')}`);
+  }
+});
+
+test('the app answers English with the engine and each locale in its own language', () => {
+  const { engine } = app();
   const english = engine.getResponse('hello', 'en-US');
   assert.equal(english.engine, 'local-dialog-v4');
   assert.equal(english.intent, 'greeting');
@@ -218,18 +241,22 @@ test('the app answers English with the engine and other locales with their autho
   assert.equal(engine.getResponse('wow, amazing news!', 'en-US').emotion, 'excited');
   assert.equal(engine.getResponse('ok', 'en-US').emotion, 'neutral');
 
-  // Non-English locales keep the authored one-line replies in their language.
-  for (const [message, language, locale, key] of [
-    ['bonjour', 'fr-FR', 'fr', 'offline.greeting'],
-    ['I am so sad and lonely', 'de-DE', 'de', 'offline.distress'],
-    ['こんにちは', 'ja-JP', 'ja', 'offline.greeting'],
-    ['i finally did it', 'es-ES', 'es', 'offline.thanks']
+  // Non-English locales answer through their own dialog packs. For the rules
+  // whose lines come from the dictionary (greeting, distress, ...), the reply
+  // still carries that authored line; other rules use the pack's lines.
+  for (const [message, language, intent, key, dictPart] of [
+    ['bonjour', 'fr-FR', 'greeting', 'offline.greeting', 'Salut'],
+    ['ich bin traurig und einsam', 'de-DE', 'distress', 'offline.distress', 'Es tut mir leid'],
+    ['こんにちは', 'ja-JP', 'greeting', 'offline.greeting', null],
+    ['lo logré', 'es-ES', 'found', 'offline.thanks', null]
   ]) {
     const reply = engine.getResponse(message, language);
-    assert.equal(reply.reply.replace(/^.*?—\s*/, '').length > 0, true);
+    assert.equal(reply.engine, 'local-dialog-v4', `${language}: ${message}`);
+    assert.equal(reply.intent, intent, `${language}: ${message} -> ${reply.reply}`);
     assert.equal(reply.pattern, key, `${language}: ${message}`);
-    assert.ok(reply.reply.includes(dictionaries[locale][key]), `${language}: ${reply.reply}`);
-    assert.equal(reply.engine, 'local-dialog-v4');
+    assert.ok(reply.reply.length > 0, `${language}: ${message}`);
+    assert.doesNotMatch(reply.reply, /[{}]/, `${language}: ${reply.reply}`);
+    if (dictPart) assert.ok(reply.reply.includes(dictPart), `${language}: ${reply.reply}`);
   }
 });
 
@@ -280,9 +307,8 @@ function managerClient() {
   ctx.window = ctx;
   ctx.WaifuI18n = { locale: 'en', onChange() {} };
   vm.runInContext(read('i18n/chat_prompts.js'), ctx);
-  for (const file of ['local_dialog_core.js', 'local_dialog_en.js', 'local_fallback_engine.js']) {
-    vm.runInContext(fs.readFileSync(path.join(SCRIPTS, file), 'utf8'), ctx);
-  }
+  loadDialog(ctx, SCRIPTS);
+  vm.runInContext(fs.readFileSync(path.join(SCRIPTS, 'local_fallback_engine.js'), 'utf8'), ctx);
   ctx.corePersonaPrompt = '';
   ctx.userPersonaPrompt = '';
   vm.runInContext(fs.readFileSync(path.join(SCRIPTS, 'chat_manager.js'), 'utf8'), ctx);
@@ -298,12 +324,15 @@ test('starting a new chat forgets the dialog memory', () => {
 });
 
 test('the shared engine files are identical in every app that loads them', () => {
-  for (const file of ['local_dialog_core.js', 'local_dialog_en.js']) {
+  const files = dialogFiles(SCRIPTS);
+  assert.ok(files.length >= 34, `expected core + en + 32 locale packs, got ${files.length}`);
+  for (const file of files) {
     assert.equal(read(`app/scripts/${file}`), read(`homepage-sprites/${file}`), `app and homepage-sprites ${file} differ`);
   }
   const published = path.join(ROOT, '../../gwai2/waifuai.github.io/waifu-sprites');
   if (fs.existsSync(path.join(published, 'local_dialog_en.js'))) {
-    for (const file of ['local_dialog_core.js', 'local_dialog_en.js', 'local_fallback_engine.js']) {
+    assert.deepEqual(dialogFiles(published), files, 'published waifu-sprites dialog file set differs');
+    for (const file of [...files, 'local_fallback_engine.js']) {
       assert.equal(read(`homepage-sprites/${file}`), fs.readFileSync(path.join(published, file), 'utf8'), `homepage-sprites and waifu-sprites ${file} differ`);
     }
   }

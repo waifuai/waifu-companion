@@ -26,7 +26,10 @@
   'use strict';
 
   const VERSION = 'local-dialog-v4';
-  const EDGE = '\\p{L}\\p{N}';
+  // Letters, numbers AND combining marks (\p{M}): Indic/Thai vowel signs are
+  // marks, and stripping them would skeletonize those scripts (and break
+  // name capture and text echoes in them).
+  const EDGE = '\\p{L}\\p{N}\\p{M}';
   const VOICE_IDS = ['companion', 'cheerful', 'tsundere', 'study', 'assistant'];
   const TITLE_WORD = /^[A-Z][a-z]+$/;
   const INTERJECTIONS = new Set(['hmph', 'hey', 'hi', 'hello', 'wow', 'ouch', 'hehe', 'whoa', 'wait', 'ugh', 'okay', 'ok', 'ooh', 'aww', 'yay', 'w-what', 'what', 'hmm', 'eek', 'oof', 'hahaha', 'nope', 'yes']);
