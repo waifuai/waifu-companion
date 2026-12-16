@@ -2,7 +2,7 @@
 //
 // The public inference service is retired, so every default chat turn is
 // answered on the client. The previous engine matched one keyword to one of
-// three canned lines. This core follows the ELIZA / Dr. Sbaitso loop instead:
+// three canned lines. This core follows an ELIZA-style loop instead:
 //
 //   * ranked rules with decomposition patterns ("* because *") and reassembly
 //     templates ("Is {1} the real reason?"),
