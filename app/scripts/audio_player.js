@@ -150,9 +150,15 @@ async function getTTSRouting(text, provided = null, valid = () => true) {
   const signature = JSON.stringify([ttsConversationKey(), voiceId, ttsRoutingAuto(), ttsRoutingFingerprint()]);
   if (plan && plan.signature !== signature) plan = prepareTTSRouting(text);
   if (plan && plan.needsDecision && !plan.finished && !plan.pending && valid()) {
-    // The retired decision service is gone: settle with no request so the
-    // router keeps its locally detected language. No network attempt.
-    plan = await finishTTSRouting(plan, null, valid);
+    // No decision request was started alongside the reply (or none is
+    // configured): ask the user's decision provider now, or settle with no
+    // request so the router keeps its locally detected language.
+    let request = null;
+    if (window.DecisionProviderAPI && window.DecisionProviderAPI.isConfigured()) {
+      const recent = (typeof contextForModel === 'function' ? contextForModel(window.conversationContext || []) : (window.conversationContext || [])).slice(-4).map(m => ({ role: m.role, text: String(m.content || '').slice(0, 300) }));
+      request = window.DecisionProviderAPI.decide(['live2d_tts_language_v1'], { reply: plan.text, conversation_language: plan.previousLang, recent_context: recent });
+    }
+    plan = await finishTTSRouting(plan, request, valid);
   } else if (plan && plan.pending && !plan.finished) plan = await plan.pending;
   return plan;
 }

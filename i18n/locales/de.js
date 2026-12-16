@@ -99,6 +99,12 @@
     'provider.modelDesc': 'Der Modellname, wie ihn dein Endpunkt erwartet.',
     'provider.corsProxyLabel': '🔗 CORS-Proxy-URL',
     'provider.corsProxyDesc': 'Optionale CORS-Proxy-URL, die API-Anfragen vorangestellt wird. Leer lassen, wenn der Endpunkt CORS direkt unterstützt.',
+    "decision.title": "🎯 Entscheidungsmodell",
+    "decision.useDecision": "Ein Entscheidungsmodell verwenden",
+    "decision.useDecisionDesc": "Optional. Verwendet Ihren eigenen Schlüssel für die kleinen festen Entscheidungen hinter Gesichtsausdruck und Sprachwahl. Standardmäßig aus; stattdessen werden die integrierten Schätzungen verwendet.",
+    "decision.providerLabel": "🎯 Entscheidungsanbieter",
+    "decision.providerDesc": "Entscheidungsmodelle sind keine Chat-Modelle: Jeder Anbieter hat eigenen Endpunkt und Schlüsselformat. Beim Wechsel des Anbieters werden Modellname und Endpunkt unten auf die Standards dieses Anbieters zurückgesetzt.",
+    "decision.baseUrlDesc": "Leer lassen, um den Entscheidungs-Endpunkt des gewählten Anbieters zu verwenden. Nur für ein kompatibles Gateway setzen und den vollständigen Entscheidungspfad angeben.",
 
     'model.title': '🎭 Charakter',
     'model.selectLabel': '🎭 Modell wählen',

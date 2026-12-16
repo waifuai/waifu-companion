@@ -99,6 +99,12 @@
     'provider.modelDesc': 'Nama model seperti yang dijangka oleh titik akhir anda.',
     'provider.corsProxyLabel': '🔗 URL proksi CORS',
     'provider.corsProxyDesc': 'URL proksi CORS pilihan untuk diawalkan pada permintaan API. Biarkan kosong jika titik akhir menyokong CORS secara terus.',
+    "decision.title": "🎯 Model keputusan",
+    "decision.useDecision": "Gunakan model keputusan",
+    "decision.useDecisionDesc": "Pilihan. Menggunakan kunci anda sendiri untuk pilihan kecil tetap di sebalik ekspresi dan bahasa suara. Dimatikan secara lalai; tebakan terbina digunakan sebaliknya.",
+    "decision.providerLabel": "🎯 Penyedia keputusan",
+    "decision.providerDesc": "Model keputusan bukan model sembang: setiap penyedia mempunyai endpoint dan format kunci sendiri. Menukar penyedia menetapkan semula nama model dan endpoint di bawah kepada lalai penyedia tersebut.",
+    "decision.baseUrlDesc": "Biarkan kosong untuk menggunakan endpoint keputusan penyedia yang dipilih. Tetapkan hanya untuk get laluan yang serasi dan sertakan laluan keputusan penuh.",
 
     'model.title': '🎭 Watak',
     'model.selectLabel': '🎭 Pilih model',

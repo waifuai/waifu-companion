@@ -355,6 +355,57 @@
           </div>
         </div>
         </div>
+        <div class="provider-section">
+          <div class="provider-section-header">
+            <h4 data-i18n="decision.title">🎯 Decision Model</h4>
+          </div>
+        <div class="settings-item">
+          <label>
+            <input type="checkbox" id="useDecisionModelCheckbox" /> <span data-i18n="decision.useDecision">Use a decision model</span></label>
+          <div class="value-display" data-i18n="decision.useDecisionDesc">
+            Optional. Uses your own key to make the small fixed choices behind expressions and voice language. Off by default; the built-in guesses are used instead.
+          </div>
+        </div>
+        <div class="settings-item">
+          <label for="decisionProviderSelect" data-i18n="decision.providerLabel">🎯 Decision Provider</label>
+          <select id="decisionProviderSelect" class="settings-select">
+            <option value="jev">TypeSafe Jev</option>
+            <option value="gemini">Google Gemini Decision</option>
+            <option value="subq">SubQ Snap</option>
+          </select>
+          <div class="value-display" data-i18n="decision.providerDesc">
+            Decision models are not chat models: each provider has its own endpoint and key format. Switching provider resets the model name and endpoint below to that provider's defaults.
+          </div>
+        </div>
+        <div class="settings-item">
+          <label for="decisionApiKeyInput" data-i18n="provider.apiKeyLabel">🔑 API Key</label>
+          <input id="decisionApiKeyInput" class="settings-select" type="new-password" placeholder="..." autocomplete="off" />
+          <div class="value-display" data-i18n="provider.apiKeyDesc">
+            API key for the endpoint. Use any value if your local server does not require authentication.
+          </div>
+        </div>
+        <div class="settings-item">
+          <label for="decisionModelInput" data-i18n="provider.modelLabel">🧬 Model Name</label>
+          <input id="decisionModelInput" class="settings-select" placeholder="jev-1.14.0" />
+          <div class="value-display" data-i18n="provider.modelDesc">
+            The model name as expected by your API endpoint.
+          </div>
+        </div>
+        <div class="settings-item">
+          <label for="decisionBaseUrlInput" data-i18n="provider.baseUrlLabel">🌐 API Base URL</label>
+          <input id="decisionBaseUrlInput" class="settings-select" placeholder="https://api.typesafe.ai/v1/systemone" autocomplete="off" />
+          <div class="value-display" data-i18n="decision.baseUrlDesc">
+            Leave empty to use the selected provider's decisions endpoint. Set only for a compatible gateway, and include the full decisions path.
+          </div>
+        </div>
+        <div class="settings-item">
+          <label for="decisionCorsProxyInput" data-i18n="provider.corsProxyLabel">🔗 CORS Proxy URL</label>
+          <input id="decisionCorsProxyInput" class="settings-select" placeholder="https://corsproxy.io/?" autocomplete="off" />
+          <div class="value-display" data-i18n="provider.corsProxyDesc">
+            Optional CORS proxy URL to prefix API requests. Leave empty if the API endpoint supports CORS directly.
+          </div>
+        </div>
+        </div>
       </div>
 
       <div id="group-model" class="settings-submenu">
@@ -1005,13 +1056,14 @@
 
     <script>window.WaifuI18n && window.WaifuI18n.apply(document);</script>
     <script src="scripts/model_priority.js"></script>
-    <script src="scripts/global_state.js?v=20261103-memory"></script>
-    <script src="scripts/storage.js?v=20261103-memory"></script>
+    <script src="scripts/global_state.js?v=20261216-decision"></script>
+    <script src="scripts/storage.js?v=20261216-decision"></script>
     <script src="scripts/context_budget.js?v=20261103-memory"></script>
     <script src="scripts/llm_provider_base.js"></script>
     <script src="scripts/openrouter.js"></script>
     <script src="scripts/groq.js"></script>
     <script src="scripts/openai_compatible.js"></script>
+    <script src="scripts/decision_provider.js?v=20261216-decision"></script>
     <script src="scripts/image_store.js"></script>
     <script src="scripts/waifu_proxy.js?v=20261103-local-voices"></script>
     <!-- Language data has been refactored into smaller pieces -->
@@ -1031,7 +1083,7 @@
     <script src="scripts/audio_context_manager.js"></script>
     <script src="scripts/sentence_processor.js"></script>
     <script src="scripts/tts_language_router.js"></script>
-    <script src="scripts/audio_player.js?v=20261119-tiktok-optin"></script>
+    <script src="scripts/audio_player.js?v=20261216-decision"></script>
     <script src="scripts/tts_queue_manager.js?v=20261103-local-voices"></script>
     <script src="../i18n/chat_prompts.js?v=20261027-locales33"></script>
     <script src="scripts/local_dialog_core.js?v=20261216-local-dialog"></script>
@@ -1069,10 +1121,10 @@
     <script src="scripts/local_dialog_vi.js?v=20261216-local-dialog"></script>
     <script src="scripts/local_dialog_zh.js?v=20261216-local-dialog"></script>
     <script src="scripts/local_fallback_engine.js?v=20261216-local-dialog"></script>
-    <script src="scripts/ai_interface.js?v=20261117-turn-fallback"></script>
+    <script src="scripts/ai_interface.js?v=20261216-decision"></script>
     <script src="scripts/ui_manager.js"></script>
     <script src="scripts/settings_ui.js?v=20261119-tiktok-default"></script>
-    <script src="scripts/settings_handlers.js?v=20261103-local-voices"></script>
+    <script src="scripts/settings_handlers.js?v=20261216-decision"></script>
     <script src="scripts/radio_controller.js"></script>
     <script src="scripts/sound_manager.js"></script>
     <script src="scripts/chat_manager.js?v=20261103-memory"></script>
@@ -1081,7 +1133,7 @@
     <script src="scripts/stt_controller.js"></script>
     <script type="module" src="scripts/kokoro_manager.js"></script>
     <script src="scripts/main.js"></script>
-    <script src="scripts/app_init.js?v=20261119-tiktok-default"></script>
+    <script src="scripts/app_init.js?v=20261216-decision"></script>
     <script src="scripts/clock.js"></script>
     <script src="scripts/model_gallery.js"></script>
   </body>

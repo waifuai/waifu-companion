@@ -115,6 +115,12 @@
     'provider.modelDesc': 'The model name as expected by your API endpoint.',
     'provider.corsProxyLabel': '🔗 CORS Proxy URL',
     'provider.corsProxyDesc': 'Optional CORS proxy URL to prefix API requests. Leave empty if the API endpoint supports CORS directly.',
+    "decision.title": "🎯 Decision Model",
+    "decision.useDecision": "Use a decision model",
+    "decision.useDecisionDesc": "Optional. Uses your own key to make the small fixed choices behind expressions and voice language. Off by default; the built-in guesses are used instead.",
+    "decision.providerLabel": "🎯 Decision Provider",
+    "decision.providerDesc": "Decision models are not chat models: each provider has its own endpoint and key format. Switching provider resets the model name and endpoint below to that provider's defaults.",
+    "decision.baseUrlDesc": "Leave empty to use the selected provider's decisions endpoint. Set only for a compatible gateway, and include the full decisions path.",
 
     // ── Character (model) pane ──
     'model.title': '🎭 Character',

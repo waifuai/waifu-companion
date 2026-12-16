@@ -429,11 +429,41 @@ function inferEmotion(text) {
   return 'neutral';
 }
 
-// Retired public service: no expression-decision call. The locally inferred
-// emotion from the reply stands; this kept signature is a local no-op.
+// Optional decision-model upgrade: when the user has configured their own
+// decision provider, ask it for the expression (and, when the speech plan is
+// still unsure of the language, the voice language in the same call) instead
+// of keeping the keyword guess. With no provider configured this resolves
+// quietly and the locally inferred emotion stands; it never throws.
 async function upgradeEmotionFromDecision(userMessage, reply, applyEmotion, speechPlan = null, valid = () => true, options = {}) {
-  checkTurn(options);
-  return null;
+  try {
+    checkTurn(options);
+    if (!(window.DecisionProviderAPI && window.DecisionProviderAPI.isConfigured())) return null;
+    const clip = (s) => String(s || '').slice(0, 300);
+    // The finished reply was already pushed onto the context, so the window
+    // excludes it: it arrives on its own as the primary evidence.
+    const recent = contextForModel(conversationContext).slice(-5, -1)
+      .map(m => ({ role: m.role, text: clip(m.content) }))
+      .filter(e => e.text);
+    const tasks = ['live2d_emotion_v1'];
+    if (speechPlan && speechPlan.needsDecision && !speechPlan.finished && !speechPlan.pending) tasks.push('live2d_tts_language_v1');
+    const answers = await awaitTurn(window.DecisionProviderAPI.decide(tasks, {
+      reply: String(reply || ''),
+      user_message: clip(userMessage),
+      recent_context: recent,
+      ...(tasks.length > 1 ? { conversation_language: speechPlan.previousLang } : {}),
+      ...(tasks.length > 1 && speechPlan.text !== String(reply).trim() ? { spoken_reply: speechPlan.text } : {})
+    }, options), options);
+    const answer = answers && answers.live2d_emotion_v1;
+    if (valid() && answer && ['happy', 'sad', 'surprised', 'thoughtful', 'excited', 'neutral'].includes(answer.choice_id)) {
+      debugLog(`Emotion decision: ${answer.choice_id} (confidence ${answer.confidence ?? 'n/a'})`, 'info');
+      applyEmotion(answer.choice_id);
+    }
+    return answers;
+  } catch (e) {
+    if (e.name === 'AbortError' || options.signal?.aborted || (options.valid && !options.valid())) throw e;
+    debugError('Emotion decision failed', e);
+    return null;
+  }
 }
 
 // Salvages the "reply" field from a malformed JSON wrapper — the failure mode

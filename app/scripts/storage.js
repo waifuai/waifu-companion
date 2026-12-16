@@ -117,6 +117,12 @@
     OPENAI_COMPATIBLE_API_KEY: 'openaiCompatibleApiKey',
     OPENAI_COMPATIBLE_MODEL: 'openaiCompatibleModel',
     OPENAI_COMPATIBLE_CORS_PROXY: 'openaiCompatibleCorsProxy',
+    USE_DECISION_MODEL: 'useDecisionModel',
+    DECISION_PROVIDER: 'decisionProvider',
+    DECISION_API_KEY: 'decisionApiKey',
+    DECISION_MODEL: 'decisionModel',
+    DECISION_BASE_URL: 'decisionBaseUrl',
+    DECISION_CORS_PROXY: 'decisionCorsProxy',
 
     // Models & backgrounds
     SELECTED_MODEL_URL: 'selectedModelUrl',

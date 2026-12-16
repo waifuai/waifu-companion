@@ -82,6 +82,12 @@ DomRefs.openaiCompatibleBaseUrlInput = document.getElementById('openaiCompatible
 DomRefs.openaiCompatibleApiKeyInput = document.getElementById('openaiCompatibleApiKeyInput');
 DomRefs.openaiCompatibleModelInput = document.getElementById('openaiCompatibleModelInput');
 DomRefs.openaiCompatibleCorsProxyInput = document.getElementById('openaiCompatibleCorsProxyInput');
+DomRefs.useDecisionModelCheckbox = document.getElementById('useDecisionModelCheckbox');
+DomRefs.decisionProviderSelect = document.getElementById('decisionProviderSelect');
+DomRefs.decisionApiKeyInput = document.getElementById('decisionApiKeyInput');
+DomRefs.decisionModelInput = document.getElementById('decisionModelInput');
+DomRefs.decisionBaseUrlInput = document.getElementById('decisionBaseUrlInput');
+DomRefs.decisionCorsProxyInput = document.getElementById('decisionCorsProxyInput');
 DomRefs.multipleModelsCheckbox = document.getElementById('multipleModelsCheckbox');
 DomRefs.useJsonForEmotionCheckbox = document.getElementById('useJsonForEmotionCheckbox');
 
@@ -162,6 +168,12 @@ AppState.openaiCompatibleBaseUrl = '';
 AppState.openaiCompatibleApiKey = '';
 AppState.openaiCompatibleModel = 'gpt-3.5-turbo';
 AppState.openaiCompatibleCorsProxy = '';
+AppState.useDecisionModel = false;
+AppState.decisionProvider = 'jev';
+AppState.decisionApiKey = '';
+AppState.decisionModel = 'jev-1.14.0';
+AppState.decisionBaseUrl = '';
+AppState.decisionCorsProxy = '';
 
 // Kokoro state
 AppState.isKokoroReady = false;
@@ -250,6 +262,12 @@ Object.defineProperty(window, 'openaiCompatibleBaseUrlInput', { get: () => DomRe
 Object.defineProperty(window, 'openaiCompatibleApiKeyInput', { get: () => DomRefs.openaiCompatibleApiKeyInput, set: v => { DomRefs.openaiCompatibleApiKeyInput = v; } });
 Object.defineProperty(window, 'openaiCompatibleModelInput', { get: () => DomRefs.openaiCompatibleModelInput, set: v => { DomRefs.openaiCompatibleModelInput = v; } });
 Object.defineProperty(window, 'openaiCompatibleCorsProxyInput', { get: () => DomRefs.openaiCompatibleCorsProxyInput, set: v => { DomRefs.openaiCompatibleCorsProxyInput = v; } });
+Object.defineProperty(window, 'useDecisionModelCheckbox', { get: () => DomRefs.useDecisionModelCheckbox, set: v => { DomRefs.useDecisionModelCheckbox = v; } });
+Object.defineProperty(window, 'decisionProviderSelect', { get: () => DomRefs.decisionProviderSelect, set: v => { DomRefs.decisionProviderSelect = v; } });
+Object.defineProperty(window, 'decisionApiKeyInput', { get: () => DomRefs.decisionApiKeyInput, set: v => { DomRefs.decisionApiKeyInput = v; } });
+Object.defineProperty(window, 'decisionModelInput', { get: () => DomRefs.decisionModelInput, set: v => { DomRefs.decisionModelInput = v; } });
+Object.defineProperty(window, 'decisionBaseUrlInput', { get: () => DomRefs.decisionBaseUrlInput, set: v => { DomRefs.decisionBaseUrlInput = v; } });
+Object.defineProperty(window, 'decisionCorsProxyInput', { get: () => DomRefs.decisionCorsProxyInput, set: v => { DomRefs.decisionCorsProxyInput = v; } });
 Object.defineProperty(window, 'multipleModelsCheckbox', { get: () => DomRefs.multipleModelsCheckbox, set: v => { DomRefs.multipleModelsCheckbox = v; } });
 Object.defineProperty(window, 'useJsonForEmotionCheckbox', { get: () => DomRefs.useJsonForEmotionCheckbox, set: v => { DomRefs.useJsonForEmotionCheckbox = v; } });
 
@@ -306,6 +324,12 @@ Object.defineProperty(window, 'openaiCompatibleBaseUrl', { get: () => AppState.o
 Object.defineProperty(window, 'openaiCompatibleApiKey', { get: () => AppState.openaiCompatibleApiKey, set: v => { AppState.openaiCompatibleApiKey = v; } });
 Object.defineProperty(window, 'openaiCompatibleModel', { get: () => AppState.openaiCompatibleModel, set: v => { AppState.openaiCompatibleModel = v; } });
 Object.defineProperty(window, 'openaiCompatibleCorsProxy', { get: () => AppState.openaiCompatibleCorsProxy, set: v => { AppState.openaiCompatibleCorsProxy = v; } });
+Object.defineProperty(window, 'useDecisionModel', { get: () => AppState.useDecisionModel, set: v => { AppState.useDecisionModel = v; } });
+Object.defineProperty(window, 'decisionProvider', { get: () => AppState.decisionProvider, set: v => { AppState.decisionProvider = v; } });
+Object.defineProperty(window, 'decisionApiKey', { get: () => AppState.decisionApiKey, set: v => { AppState.decisionApiKey = v; } });
+Object.defineProperty(window, 'decisionModel', { get: () => AppState.decisionModel, set: v => { AppState.decisionModel = v; } });
+Object.defineProperty(window, 'decisionBaseUrl', { get: () => AppState.decisionBaseUrl, set: v => { AppState.decisionBaseUrl = v; } });
+Object.defineProperty(window, 'decisionCorsProxy', { get: () => AppState.decisionCorsProxy, set: v => { AppState.decisionCorsProxy = v; } });
 Object.defineProperty(window, 'isKokoroReady', { get: () => AppState.isKokoroReady, set: v => { AppState.isKokoroReady = v; } });
 Object.defineProperty(window, 'kokoroTTS', { get: () => Services.kokoroTTS, set: v => { Services.kokoroTTS = v; } });
 Object.defineProperty(window, 'enableKokoro', { get: () => AppState.enableKokoro, set: v => { AppState.enableKokoro = v; } });

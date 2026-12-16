@@ -99,6 +99,12 @@
     'provider.modelDesc': "Le nom du modèle tel que votre point d'accès l'attend.",
     'provider.corsProxyLabel': '🔗 URL du proxy CORS',
     'provider.corsProxyDesc': "URL facultative d'un proxy CORS à préfixer aux requêtes. Laissez vide si le point d'accès gère le CORS directement.",
+    "decision.title": "🎯 Modèle de décision",
+    "decision.useDecision": "Utiliser un modèle de décision",
+    "decision.useDecisionDesc": "Facultatif. Utilise votre propre clé pour les petits choix fixes derrière les expressions et la langue vocale. Désactivé par défaut ; les estimations intégrées sont utilisées à la place.",
+    "decision.providerLabel": "🎯 Fournisseur de décision",
+    "decision.providerDesc": "Les modèles de décision ne sont pas des modèles de chat : chaque fournisseur a son propre endpoint et format de clé. Changer de fournisseur réinitialise le nom du modèle et le endpoint ci-dessous aux valeurs par défaut de ce fournisseur.",
+    "decision.baseUrlDesc": "Laissez vide pour utiliser le endpoint de décisions du fournisseur sélectionné. Définissez-le uniquement pour une passerelle compatible et incluez le chemin complet des décisions.",
 
     'model.title': '🎭 Personnage',
     'model.selectLabel': '🎭 Choisir un modèle',

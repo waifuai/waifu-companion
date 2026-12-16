@@ -83,6 +83,17 @@
       <li><strong>CORS Proxy URL</strong> (optional): prefix added to requests when the endpoint does not allow browser cross-origin calls directly</li>
     </ol>
 
+    <h2>Decision Model</h2>
+    <p>Separately from chat, she makes two small fixed choices after each reply: which expression she is showing, and — when the reply's language is unsure — which language her voice should use. By default those use built-in guesses and nothing leaves the browser.</p>
+    <p>If you have your own decision-model key, you can opt in under <strong>AI &gt; AI Provider &gt; Decision Model</strong>:</p>
+    <ol>
+      <li>Check <strong>Use a decision model</strong></li>
+      <li>Pick the provider: <strong>TypeSafe Jev</strong>, <strong>Google Gemini Decision</strong>, or <strong>SubQ Snap</strong></li>
+      <li>Enter your API key for that provider</li>
+      <li>Model Name and API Base URL start at the selected provider's defaults and can be edited; switching provider resets them to that provider's defaults. The CORS Proxy URL works like the chat one above.</li>
+    </ol>
+    <p>Decision models are not chat models, so this is not the same endpoint shape as the OpenAI-compatible chat settings above: each provider has its own decisions endpoint and key format, which is why the provider is picked here instead of typed free-form. Requests go straight from your browser to the provider you picked, with clipped conversation text (the reply and a few recent turns). If a decision request fails, that turn simply keeps the built-in guesses — a reply is never delayed or failed by this setting.</p>
+
     <h2>Error Handling</h2>
     <p>With no BYO provider configured, local replies simply answer every turn — there is no connection error. If a configured provider's request fails, that one turn is answered by the local engine instead and the next turn tries the provider again. A brief connection-error message appears only in rare cases where the local reply also cannot run (for example the chat support script failed to load — reload the page — or the request/memory is too large, in which case the message tells you to update the conversation summary; your messages are kept either way).</p>
 

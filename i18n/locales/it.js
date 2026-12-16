@@ -111,6 +111,12 @@
     'provider.modelDesc': 'Il nome del modello atteso dal tuo endpoint API.',
     'provider.corsProxyLabel': '🔗 URL proxy CORS',
     'provider.corsProxyDesc': 'URL proxy CORS facoltativo da anteporre alle richieste API. Lascia vuoto se l\'endpoint supporta CORS direttamente.',
+    "decision.title": "🎯 Modello di decisione",
+    "decision.useDecision": "Usa un modello di decisione",
+    "decision.useDecisionDesc": "Facoltativo. Usa la tua chiave per le piccole scelte fisse dietro espressioni e lingua vocale. Disattivato per impostazione predefinita; vengono usate le stime integrate.",
+    "decision.providerLabel": "🎯 Provider di decisione",
+    "decision.providerDesc": "I modelli di decisione non sono modelli di chat: ogni provider ha endpoint e formato chiave propri. Cambiare provider reimposta nome del modello ed endpoint qui sotto ai valori predefiniti di quel provider.",
+    "decision.baseUrlDesc": "Lascia vuoto per usare l'endpoint di decisioni del provider selezionato. Impostalo solo per un gateway compatibile e includi il percorso decisioni completo.",
 
     // ── Character (model) pane ──
     'model.title': '🎭 Personaggio',

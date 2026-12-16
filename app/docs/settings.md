@@ -13,7 +13,7 @@ Click the gear icon in the top-left corner of the application.
 - **Language**: Response language (100+ languages), transliteration, AI-translated interface
 
 ### AI
-- **AI Provider**: Built-in local replies (default), OpenRouter, Groq or any OpenAI-compatible API, with local fallback
+- **AI Provider**: Built-in local replies (default), OpenRouter, Groq or any OpenAI-compatible API, with local fallback, plus an optional bring-your-own decision model for expressions and voice language
 - **Memory**: Conversation memory size, auto-summarization trigger, summary length, editable summary
 - **Ambient & Queue**: User message queue, ambient mode (trigger delay, custom prompt, preload)
 

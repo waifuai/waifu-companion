@@ -99,6 +99,12 @@
     'provider.modelDesc': '你的端点所期望的模型名称。',
     'provider.corsProxyLabel': '🔗 CORS 代理 URL',
     'provider.corsProxyDesc': '可选：加在 API 请求前面的 CORS 代理 URL。如果端点本身支持 CORS，请留空。',
+    "decision.title": "🎯 决策模型",
+    "decision.useDecision": "使用决策模型",
+    "decision.useDecisionDesc": "可选。使用您自己的密钥进行表情和语音语言背后的小固定选择。默认关闭；改用内置猜测。",
+    "decision.providerLabel": "🎯 决策提供商",
+    "decision.providerDesc": "决策模型不是聊天模型：每个提供商都有自己的端点和密钥格式。切换提供商会将下面的模型名称和端点重置为该提供商的默认值。",
+    "decision.baseUrlDesc": "留空以使用所选提供商的决策端点。仅为兼容网关设置，并包含完整的决策路径。",
 
     'model.title': '🎭 角色',
     'model.selectLabel': '🎭 选择模型',

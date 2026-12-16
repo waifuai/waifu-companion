@@ -99,6 +99,12 @@
     'provider.modelDesc': 'エンドポイントが期待するモデル名。',
     'provider.corsProxyLabel': '🔗 CORSプロキシURL',
     'provider.corsProxyDesc': 'APIリクエストの先頭に付ける任意のCORSプロキシURL。エンドポイントがCORSに直接対応している場合は空のままにしてください。',
+    "decision.title": "🎯 判断モデル",
+    "decision.useDecision": "判断モデルを使う",
+    "decision.useDecisionDesc": "任意です。表情と音声言語の裏にある小さな固定選択に、あなた自身のキーを使います。デフォルトはオフで、代わりに組み込みの推測が使われます。",
+    "decision.providerLabel": "🎯 判断プロバイダー",
+    "decision.providerDesc": "判断モデルはチャットモデルではありません。各プロバイダーには独自のエンドポイントとキー形式があります。プロバイダーを切り替えると、下のモデル名とエンドポイントがそのプロバイダーのデフォルトに戻ります。",
+    "decision.baseUrlDesc": "選択したプロバイダーの判断エンドポイントを使うには空のままにしてください。互換ゲートウェイの場合のみ設定し、判断パス全体を含めてください。",
 
     'model.title': '🎭 キャラクター',
     'model.selectLabel': '🎭 モデルを選択',

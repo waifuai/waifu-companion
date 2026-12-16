@@ -76,6 +76,19 @@ Any OpenAI-compatible chat-completions endpoint (hosted or local, e.g. LM Studio
 4. **Model Name**: the model name as expected by your endpoint
 5. **CORS Proxy URL** (optional): prefix added to requests when the endpoint does not allow browser cross-origin calls directly
 
+## Decision Model
+
+Separately from chat, she makes two small fixed choices after each reply: which expression she is showing, and — when the reply's language is unsure — which language her voice should use. By default those use built-in guesses and nothing leaves the browser.
+
+If you have your own decision-model key, you can opt in under **AI > AI Provider > Decision Model**:
+
+1. Check **Use a decision model**
+2. Pick the provider: **TypeSafe Jev**, **Google Gemini Decision**, or **SubQ Snap**
+3. Enter your API key for that provider
+4. Model Name and API Base URL start at the selected provider's defaults and can be edited; switching provider resets them to that provider's defaults. The CORS Proxy URL works like the chat one above.
+
+Decision models are not chat models, so this is not the same endpoint shape as the OpenAI-compatible chat settings above: each provider has its own decisions endpoint and key format, which is why the provider is picked here instead of typed free-form. Requests go straight from your browser to the provider you picked, with clipped conversation text (the reply and a few recent turns). If a decision request fails, that turn simply keeps the built-in guesses — a reply is never delayed or failed by this setting.
+
 ## Error Handling
 
 With no BYO provider configured, local replies simply answer every turn — there is no connection error. If a configured provider's request fails, that one turn is answered by the local engine instead and the next turn tries the provider again. A brief connection-error message appears only in rare cases where the local reply also cannot run (for example the chat support script failed to load — reload the page — or the request/memory is too large, in which case the message tells you to update the conversation summary; your messages are kept either way).

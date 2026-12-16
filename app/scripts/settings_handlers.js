@@ -390,6 +390,67 @@ function handleOpenAICompatibleCorsProxyChange(event) {
     debugLog(`OpenAI Compatible CORS proxy updated: ${value || '(empty)'}`, 'info');
 }
 
+function handleUseDecisionModelChange(event) {
+    const val = event.target.checked;
+    window.useDecisionModel = val;
+    S.setBoolean(K.USE_DECISION_MODEL, val);
+    if (typeof trackEvent === 'function') trackEvent('decision_provider_changed', { provider: String(window.decisionProvider || 'jev'), enabled: val });
+    debugLog(`Use decision model set to: ${val}`, 'info');
+}
+
+function handleDecisionProviderChange(event) {
+    const val = event.target.value;
+    window.decisionProvider = val;
+    S.setString(K.DECISION_PROVIDER, val);
+    // Each preset has its own endpoint and pinned model, so switching resets
+    // those two fields to the new preset's defaults; the key and the CORS
+    // proxy choice are the user's and stay.
+    const preset = window.DecisionProviderAPI && typeof window.DecisionProviderAPI.presetFor === 'function'
+        ? window.DecisionProviderAPI.presetFor(val) : null;
+    if (preset) {
+        window.decisionModel = preset.model;
+        S.setString(K.DECISION_MODEL, preset.model);
+        if (typeof decisionModelInput !== 'undefined' && decisionModelInput) decisionModelInput.value = preset.model;
+        window.decisionBaseUrl = '';
+        S.setString(K.DECISION_BASE_URL, '');
+        if (typeof decisionBaseUrlInput !== 'undefined' && decisionBaseUrlInput) {
+            decisionBaseUrlInput.value = '';
+            decisionBaseUrlInput.placeholder = preset.endpoint;
+        }
+    }
+    if (typeof trackEvent === 'function') trackEvent('decision_provider_changed', { provider: String(val), enabled: Boolean(window.useDecisionModel) });
+    debugLog(`Decision provider set to: ${val}`, 'info');
+}
+
+function handleDecisionApiKeyChange(event) {
+    const value = event.target.value.trim();
+    window.decisionApiKey = value;
+    S.setString(K.DECISION_API_KEY, value);
+    debugLog(`Decision API key updated (length=${value.length}).`, 'info');
+}
+
+function handleDecisionModelChange(event) {
+    const val = event.target.value.trim();
+    window.decisionModel = val;
+    S.setString(K.DECISION_MODEL, val);
+    if (typeof trackEvent === 'function') trackEvent('decision_model_changed', { model: val });
+    debugLog(`Decision model set to: ${val || '(empty)'}`, 'info');
+}
+
+function handleDecisionBaseUrlChange(event) {
+    const value = event.target.value.trim();
+    window.decisionBaseUrl = value;
+    S.setString(K.DECISION_BASE_URL, value);
+    debugLog(`Decision base URL updated: ${value || '(provider default)'}`, 'info');
+}
+
+function handleDecisionCorsProxyChange(event) {
+    const value = event.target.value.trim();
+    window.decisionCorsProxy = value;
+    S.setString(K.DECISION_CORS_PROXY, value);
+    debugLog(`Decision CORS proxy updated: ${value || '(empty)'}`, 'info');
+}
+
 function handleSavePersona() {
   const coreTextarea = document.getElementById('corePersonaPrompt');
   const userTextarea = document.getElementById('personaPrompt');

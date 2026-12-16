@@ -104,6 +104,12 @@
     'provider.modelDesc': 'El nombre del modelo tal como lo espera tu endpoint.',
     'provider.corsProxyLabel': '🔗 URL del proxy CORS',
     'provider.corsProxyDesc': 'URL opcional de un proxy CORS para anteponer a las peticiones. Déjala vacía si el endpoint admite CORS directamente.',
+    "decision.title": "🎯 Modelo de decisión",
+    "decision.useDecision": "Usar un modelo de decisión",
+    "decision.useDecisionDesc": "Opcional. Usa tu propia clave para las pequeñas elecciones fijas de expresiones e idioma de voz. Desactivado por defecto; se usan las conjeturas integradas.",
+    "decision.providerLabel": "🎯 Proveedor de decisión",
+    "decision.providerDesc": "Los modelos de decisión no son modelos de chat: cada proveedor tiene su propio endpoint y formato de clave. Cambiar de proveedor restablece el nombre del modelo y el endpoint siguientes a los valores de ese proveedor.",
+    "decision.baseUrlDesc": "Déjalo vacío para usar el endpoint de decisiones del proveedor seleccionado. Úsalo solo para una puerta de enlace compatible e incluye la ruta completa de decisiones.",
 
     // ── Character (model) pane ──
     'model.title': '🎭 Personaje',

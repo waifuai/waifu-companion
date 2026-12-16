@@ -99,6 +99,12 @@
     'provider.modelDesc': 'Nazwa modelu oczekiwana przez Twój endpoint.',
     'provider.corsProxyLabel': '🔗 Adres proxy CORS',
     'provider.corsProxyDesc': 'Opcjonalny adres proxy CORS dodawany przed żądaniami API. Zostaw pusty, jeśli endpoint obsługuje CORS bezpośrednio.',
+    "decision.title": "🎯 Model decyzji",
+    "decision.useDecision": "Użyj modelu decyzji",
+    "decision.useDecisionDesc": "Opcjonalnie. Używa własnego klucza do małych, stałych wyborów dotyczących wyrazu twarzy i języka głosu. Domyślnie wyłączone; zamiast tego używane są wbudowane przypuszczenia.",
+    "decision.providerLabel": "🎯 Dostawca decyzji",
+    "decision.providerDesc": "Modele decyzji to nie modele czatu: każdy dostawca ma własny punkt końcowy i format klucza. Zmiana dostawcy resetuje nazwę modelu i punkt końcowy poniżej do wartości domyślnych tego dostawcy.",
+    "decision.baseUrlDesc": "Pozostaw puste, aby użyć punktu końcowego decyzji wybranego dostawcy. Ustaw tylko dla zgodnej bramki i podaj pełną ścieżkę decyzji.",
 
     'model.title': '🎭 Postać',
     'model.selectLabel': '🎭 Wybierz model',

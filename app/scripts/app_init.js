@@ -589,6 +589,47 @@ function initProviders() {
     openaiCompatibleCorsProxyInput.addEventListener('blur', handleOpenAICompatibleCorsProxyChange);
   }
 
+  if (useDecisionModelCheckbox) {
+    window.useDecisionModel = AppStorage.getBoolean(AppStorage.KEYS.USE_DECISION_MODEL, false);
+    useDecisionModelCheckbox.checked = window.useDecisionModel;
+    useDecisionModelCheckbox.addEventListener('change', handleUseDecisionModelChange);
+  }
+  const decisionPreset = () => (window.DecisionProviderAPI && typeof window.DecisionProviderAPI.presetFor === 'function')
+    ? window.DecisionProviderAPI.presetFor(window.decisionProvider) : null;
+  if (decisionProviderSelect) {
+    window.decisionProvider = AppStorage.getString(AppStorage.KEYS.DECISION_PROVIDER, 'jev');
+    if (!decisionPreset()) window.decisionProvider = 'jev';
+    decisionProviderSelect.value = window.decisionProvider;
+    decisionProviderSelect.addEventListener('change', handleDecisionProviderChange);
+  }
+  if (decisionApiKeyInput) {
+    window.decisionApiKey = AppStorage.getString(AppStorage.KEYS.DECISION_API_KEY, '');
+    decisionApiKeyInput.value = window.decisionApiKey;
+    decisionApiKeyInput.addEventListener('change', handleDecisionApiKeyChange);
+    decisionApiKeyInput.addEventListener('blur', handleDecisionApiKeyChange);
+  }
+  if (decisionModelInput) {
+    const preset = decisionPreset();
+    window.decisionModel = AppStorage.getString(AppStorage.KEYS.DECISION_MODEL, preset ? preset.model : '');
+    decisionModelInput.value = window.decisionModel;
+    decisionModelInput.addEventListener('change', handleDecisionModelChange);
+    decisionModelInput.addEventListener('blur', handleDecisionModelChange);
+  }
+  if (decisionBaseUrlInput) {
+    const preset = decisionPreset();
+    window.decisionBaseUrl = AppStorage.getString(AppStorage.KEYS.DECISION_BASE_URL, '');
+    decisionBaseUrlInput.value = window.decisionBaseUrl;
+    if (preset) decisionBaseUrlInput.placeholder = preset.endpoint;
+    decisionBaseUrlInput.addEventListener('change', handleDecisionBaseUrlChange);
+    decisionBaseUrlInput.addEventListener('blur', handleDecisionBaseUrlChange);
+  }
+  if (decisionCorsProxyInput) {
+    window.decisionCorsProxy = AppStorage.getString(AppStorage.KEYS.DECISION_CORS_PROXY, '');
+    decisionCorsProxyInput.value = window.decisionCorsProxy;
+    decisionCorsProxyInput.addEventListener('change', handleDecisionCorsProxyChange);
+    decisionCorsProxyInput.addEventListener('blur', handleDecisionCorsProxyChange);
+  }
+
   if (typeof window.updateAmbientMaxConsecutiveDisplay === 'function') {
     window.updateAmbientMaxConsecutiveDisplay();
   }
