@@ -549,6 +549,27 @@
       </div>
       <p class="note" id="providerNote"></p>
 
+      <h3 data-i18n="settings.decision">Decision model</h3>
+      <label class="row"><span data-i18n="settings.decisionUse">Use my own decision model for expressions and voice language</span><input id="decisionEnabled" type="checkbox"></label>
+      <div id="decisionFields">
+        <label class="field-label" for="decisionProvider" data-i18n="settings.decisionProvider">Decision provider</label>
+        <select id="decisionProvider">
+          <option value="jev">TypeSafe Jev</option>
+          <option value="gemini">Google Gemini Decision</option>
+          <option value="subq">SubQ Snap</option>
+        </select>
+        <p class="note" data-i18n="settings.decisionProviderNote">Decision models are not chat models: each provider has its own endpoint and key format. Switching provider resets the model name and endpoint below to that provider's defaults.</p>
+        <label class="field-label" for="decisionKey" data-i18n="settings.apiKey">API key</label>
+        <input id="decisionKey" type="password" placeholder="Stays in this browser" spellcheck="false" autocomplete="off" dir="ltr" data-i18n-placeholder="settings.keyPlaceholder">
+        <label class="field-label" for="decisionModel" data-i18n="settings.model">Model</label>
+        <input id="decisionModel" type="text" spellcheck="false" dir="ltr">
+        <label class="field-label" for="decisionBaseUrl" data-i18n="settings.endpoint">Endpoint URL</label>
+        <input id="decisionBaseUrl" type="url" spellcheck="false" dir="ltr">
+        <p class="note" data-i18n="settings.decisionEndpointNote">Leave the endpoint empty to use the selected provider's decisions endpoint. Set it only for a compatible gateway, and include the full decisions path.</p>
+        <label class="field-label" for="decisionCorsProxy" data-i18n="settings.decisionCorsProxy">CORS proxy URL (optional)</label>
+        <input id="decisionCorsProxy" type="url" placeholder="https://corsproxy.io/?" spellcheck="false" dir="ltr">
+      </div>
+
       <h3 data-i18n="settings.pictures">Pictures</h3>
       <p class="note" data-i18n-html="settings.picturesNote">Ask for a selfie or a drawing, or type <code dir="ltr">/image</code> and a description. Pictures are drawn by WaifuAI Cloud.</p>
       <div class="options aspects" id="aspectList"></div>
@@ -808,8 +829,9 @@
 <script src="/homepage-sprites/local_dialog_vi.js?v=20261216-local-dialog"></script>
 <script src="/homepage-sprites/local_dialog_zh.js?v=20261216-local-dialog"></script>
 <script src="/homepage-sprites/local_fallback_engine.js?v=20261216-local-dialog"></script>
-<script src="/homepage-sprites/chat.js?v=20261119-local-only"></script>
-<script src="/homepage-sprites/app.js?v=20261119-tiktok-default"></script>
+<script src="/homepage-sprites/decision_provider.js?v=20261216-decision"></script>
+<script src="/homepage-sprites/chat.js?v=20261216-decision"></script>
+<script src="/homepage-sprites/app.js?v=20261216-decision"></script>
 <script>
 (function () {
     var stage = document.getElementById('stage');

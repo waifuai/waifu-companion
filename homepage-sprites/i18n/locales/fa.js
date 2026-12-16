@@ -188,6 +188,12 @@
     'settings.providerNoteOwn': "Your key is saved in this browser only and sent only to %{target}. Voice uses this browser's speech engine.",
     'settings.providerTargetEndpoint': 'نشانی خودت',
     'settings.providerNoteCloud': "Replies are generated in this browser. Nothing is sent to a server and no key is needed.",
+    "settings.decision": "مدل تصمیم",
+    "settings.decisionUse": "استفاده از مدل تصمیم شخصی خودم برای حالت چهره و زبان گفتار",
+    "settings.decisionProvider": "ارائه‌دهنده تصمیم",
+    "settings.decisionProviderNote": "مدل‌های تصمیم مدل گفتگو نیستند: هر ارائه‌دهنده نقطه پایانی و قالب کلید خودش را دارد. تغییر ارائه‌دهنده، نام مدل و نقطه پایانی زیر را به پیش‌فرض‌های آن ارائه‌دهنده برمی‌گرداند.",
+    "settings.decisionEndpointNote": "برای استفاده از نقطه پایانی تصمیم ارائه‌دهنده انتخاب‌شده خالی بگذارید. فقط برای یک دروازه سازگار تنظیم کنید و مسیر کامل تصمیم را بنویسید.",
+    "settings.decisionCorsProxy": "URL پروکسی CORS (اختیاری)",
     'settings.deleteAllConfirm': 'همه گفتگوهای ذخیره‌شده در این مرورگر حذف شوند؟',
     'settings.exportNone': 'هنوز گفتگویی برای خروجی گرفتن نیست.',
 

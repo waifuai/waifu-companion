@@ -188,6 +188,12 @@
     'settings.providerNoteOwn': "Your key is saved in this browser only and sent only to %{target}. Voice uses this browser's speech engine.",
     'settings.providerTargetEndpoint': 'twojego endpointu',
     'settings.providerNoteCloud': "Replies are generated in this browser. Nothing is sent to a server and no key is needed.",
+    "settings.decision": "Model decyzji",
+    "settings.decisionUse": "Użyj własnego modelu decyzji do wyrazu twarzy i języka głosu",
+    "settings.decisionProvider": "Dostawca decyzji",
+    "settings.decisionProviderNote": "Modele decyzji to nie modele czatu: każdy dostawca ma własny punkt końcowy i format klucza. Zmiana dostawcy resetuje nazwę modelu i punkt końcowy poniżej do wartości domyślnych tego dostawcy.",
+    "settings.decisionEndpointNote": "Pozostaw puste, aby użyć punktu końcowego decyzji wybranego dostawcy. Ustaw tylko dla zgodnej bramki i podaj pełną ścieżkę decyzji.",
+    "settings.decisionCorsProxy": "URL proxy CORS (opcjonalnie)",
     'settings.deleteAllConfirm': 'Usunąć wszystkie zapisane czaty w tej przeglądarce?',
     'settings.exportNone': 'Nie ma jeszcze czatów do eksportu.',
 

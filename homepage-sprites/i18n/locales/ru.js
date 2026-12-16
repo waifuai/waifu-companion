@@ -194,6 +194,12 @@
     'settings.providerNoteOwn': "Your key is saved in this browser only and sent only to %{target}. Voice uses this browser's speech engine.",
     'settings.providerTargetEndpoint': 'ваш эндпоинт',
     'settings.providerNoteCloud': "Replies are generated in this browser. Nothing is sent to a server and no key is needed.",
+    "settings.decision": "Модель принятия решений",
+    "settings.decisionUse": "Использовать собственную модель принятия решений для выражений и языка голоса",
+    "settings.decisionProvider": "Провайдер решений",
+    "settings.decisionProviderNote": "Модели принятия решений — это не чат-модели: у каждого провайдера свой конечный адрес и формат ключа. Смена провайдера сбрасывает название модели и конечный адрес ниже к значениям этого провайдера.",
+    "settings.decisionEndpointNote": "Оставьте пустым, чтобы использовать конечный адрес решений выбранного провайдера. Заполняйте только для совместимого шлюза и указывайте полный путь решений.",
+    "settings.decisionCorsProxy": "URL CORS-прокси (необязательно)",
     'settings.deleteAllConfirm': 'Удалить все сохранённые чаты в этом браузере?',
     'settings.exportNone': 'Пока нет чатов для экспорта.',
 

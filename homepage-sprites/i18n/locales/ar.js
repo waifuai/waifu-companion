@@ -195,6 +195,12 @@
     'settings.providerNoteOwn': "Your key is saved in this browser only and sent only to %{target}. Voice uses this browser's speech engine.",
     'settings.providerTargetEndpoint': 'نقطة نهايتك',
     'settings.providerNoteCloud': "Replies are generated in this browser. Nothing is sent to a server and no key is needed.",
+    "settings.decision": "نموذج القرار",
+    "settings.decisionUse": "استخدام نموذج القرار الخاص بي للتعبيرات ولغة الصوت",
+    "settings.decisionProvider": "موفر القرار",
+    "settings.decisionProviderNote": "نماذج القرار ليست نماذج محادثة: لكل موفر نقطة نهاية وتنسيق مفتاح خاصان به. يؤدي تبديل الموفر إلى إعادة تعيين اسم النموذج ونقطة النهاية أدناه إلى إعدادات ذلك الموفر الافتراضية.",
+    "settings.decisionEndpointNote": "اتركه فارغًا لاستخدام نقطة نهاية قرارات الموفر المحدد. عيّنه فقط لبوابة متوافقة وضمّن مسار القرارات الكامل.",
+    "settings.decisionCorsProxy": "رابط وكيل CORS (اختياري)",
     'settings.deleteAllConfirm': 'حذف كل المحادثات المحفوظة في هذا المتصفح؟',
     'settings.exportNone': 'لا توجد محادثات للتصدير بعد.',
 

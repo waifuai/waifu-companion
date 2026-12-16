@@ -184,6 +184,12 @@
     'settings.providerNoteOwn': "Your key is saved in this browser only and sent only to %{target}. Voice uses this browser's speech engine.",
     'settings.providerTargetEndpoint': 'endpoint anda',
     'settings.providerNoteCloud': "Replies are generated in this browser. Nothing is sent to a server and no key is needed.",
+    "settings.decision": "Model keputusan",
+    "settings.decisionUse": "Gunakan model keputusan saya sendiri untuk ekspresi dan bahasa suara",
+    "settings.decisionProvider": "Penyedia keputusan",
+    "settings.decisionProviderNote": "Model keputusan bukan model sembang: setiap penyedia mempunyai endpoint dan format kunci sendiri. Menukar penyedia menetapkan semula nama model dan endpoint di bawah kepada lalai penyedia tersebut.",
+    "settings.decisionEndpointNote": "Biarkan kosong untuk menggunakan endpoint keputusan penyedia yang dipilih. Tetapkan hanya untuk get laluan yang serasi dan sertakan laluan keputusan penuh.",
+    "settings.decisionCorsProxy": "URL proksi CORS (pilihan)",
     'settings.deleteAllConfirm': 'Padam semua sembang yang disimpan dalam pelayar ini?',
     'settings.exportNone': 'Belum ada sembang untuk dieksport.',
 

@@ -188,6 +188,12 @@
     'settings.providerNoteOwn': "Your key is saved in this browser only and sent only to %{target}. Voice uses this browser's speech engine.",
     'settings.providerTargetEndpoint': '你的接口',
     'settings.providerNoteCloud': "Replies are generated in this browser. Nothing is sent to a server and no key is needed.",
+    "settings.decision": "决策模型",
+    "settings.decisionUse": "使用我自己的决策模型处理表情和语音语言",
+    "settings.decisionProvider": "决策提供商",
+    "settings.decisionProviderNote": "决策模型不是聊天模型：每个提供商都有自己的端点和密钥格式。切换提供商会将下面的模型名称和端点重置为该提供商的默认值。",
+    "settings.decisionEndpointNote": "留空以使用所选提供商的决策端点。仅为兼容网关设置，并包含完整的决策路径。",
+    "settings.decisionCorsProxy": "CORS 代理 URL（可选）",
     'settings.deleteAllConfirm': '删除此浏览器中所有已保存的聊天？',
     'settings.exportNone': '还没有聊天可以导出。',
 

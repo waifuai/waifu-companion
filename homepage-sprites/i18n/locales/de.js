@@ -186,6 +186,12 @@
     'settings.providerNoteOwn': "Your key is saved in this browser only and sent only to %{target}. Voice uses this browser's speech engine.",
     'settings.providerTargetEndpoint': 'deinen Endpoint',
     'settings.providerNoteCloud': "Replies are generated in this browser. Nothing is sent to a server and no key is needed.",
+    "settings.decision": "Entscheidungsmodell",
+    "settings.decisionUse": "Eigenes Entscheidungsmodell für Gesichtsausdruck und Sprachwahl verwenden",
+    "settings.decisionProvider": "Entscheidungsanbieter",
+    "settings.decisionProviderNote": "Entscheidungsmodelle sind keine Chat-Modelle: Jeder Anbieter hat eigenen Endpunkt und Schlüsselformat. Beim Wechsel des Anbieters werden Modellname und Endpunkt unten auf die Standards dieses Anbieters zurückgesetzt.",
+    "settings.decisionEndpointNote": "Leer lassen, um den Entscheidungs-Endpunkt des gewählten Anbieters zu verwenden. Nur für ein kompatibles Gateway setzen und den vollständigen Entscheidungspfad angeben.",
+    "settings.decisionCorsProxy": "CORS-Proxy-URL (optional)",
     'settings.deleteAllConfirm': 'Alle gespeicherten Chats in diesem Browser löschen?',
     'settings.exportNone': 'Noch keine Chats zum Exportieren.',
 

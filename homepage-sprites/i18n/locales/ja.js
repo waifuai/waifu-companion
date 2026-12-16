@@ -185,6 +185,12 @@
     'settings.providerNoteOwn': "Your key is saved in this browser only and sent only to %{target}. Voice uses this browser's speech engine.",
     'settings.providerTargetEndpoint': 'あなたのエンドポイント',
     'settings.providerNoteCloud': "Replies are generated in this browser. Nothing is sent to a server and no key is needed.",
+    "settings.decision": "判断モデル",
+    "settings.decisionUse": "表情と音声言語に自分専用の判断モデルを使う",
+    "settings.decisionProvider": "判断プロバイダー",
+    "settings.decisionProviderNote": "判断モデルはチャットモデルではありません。各プロバイダーには独自のエンドポイントとキー形式があります。プロバイダーを切り替えると、下のモデル名とエンドポイントがそのプロバイダーのデフォルトに戻ります。",
+    "settings.decisionEndpointNote": "選択したプロバイダーの判断エンドポイントを使うには空のままにしてください。互換ゲートウェイの場合のみ設定し、判断パス全体を含めてください。",
+    "settings.decisionCorsProxy": "CORSプロキシURL（任意）",
     'settings.deleteAllConfirm': 'このブラウザーに保存されたすべてのチャットを削除しますか？',
     'settings.exportNone': 'エクスポートできるチャットはまだありません。',
 

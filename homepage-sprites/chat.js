@@ -111,6 +111,12 @@ const Chat = (() => {
     keys: {},
     models: {},
     customBaseUrl: '',
+    decisionEnabled: false,
+    decisionProvider: 'jev',
+    decisionKey: '',
+    decisionModel: '',
+    decisionBaseUrl: '',
+    decisionCorsProxy: '',
     persona: 'aurora',
     customPrompt: '',
     extraPrompt: '',
@@ -131,6 +137,7 @@ const Chat = (() => {
     ambientPrompt: '',
   }, load(KEY.settings, {}));
   if (!PROVIDERS[settings.provider]) settings.provider = 'cloud';
+  if (typeof DecisionProvider !== 'undefined' && DecisionProvider.presetFor && !DecisionProvider.presetFor(settings.decisionProvider)) settings.decisionProvider = 'jev';
   if (!PERSONAS[settings.persona]) settings.persona = 'aurora';
   if (!SUMMARY_LENGTHS[settings.summaryLength]) settings.summaryLength = 'concise';
 
@@ -161,14 +168,19 @@ const Chat = (() => {
   const sessionId = randomId('s-');
   function ids() { return { session: sessionId, visitor: visitorId() }; }
 
-  // The public fixed-choice service was retired, so there is no fixed-choice
-  // provider: return null so every caller keeps its own local behavior (the
-  // reply's emotion tag, the local language router, and the picture-free
-  // picture gate). Never throws, and resolves immediately rather than waiting
-  // on a network timeout.
+  // Fixed-choice calls go to the user's own decision provider when they have
+  // configured one in Settings (see decision_provider.js); with none
+  // configured this resolves null immediately (no network attempt) so every
+  // caller keeps its own local behavior (the reply's emotion tag and the
+  // local language router). Never throws.
   async function askDecisions(tasks, state, owner = null) {
     if (owner) { try { checkOwner(owner); } catch (e) { return null; } }
-    return null;
+    if (typeof DecisionProvider === 'undefined' || !DecisionProvider.isConfigured()) return null;
+    const answers = await DecisionProvider.decide(tasks, state, owner
+      ? { signal: owner.signal || null, valid: () => isCurrent(owner) }
+      : { valid: () => true });
+    if (owner) { try { checkOwner(owner); } catch (e) { return null; } }
+    return answers;
   }
 
   let msgSeq = 0;

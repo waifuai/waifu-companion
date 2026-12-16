@@ -1006,6 +1006,18 @@
       ? tr('settings.providerNoteOwn', { target: s.provider === 'custom' ? tr('settings.providerTargetEndpoint') : tr('provider.' + s.provider + '.name') })
       : tr('settings.providerNoteCloud');
 
+    const decisionPreset = typeof DecisionProvider !== 'undefined' && DecisionProvider.presetFor
+      ? DecisionProvider.presetFor(s.decisionProvider) : null;
+    $('decisionEnabled').checked = Boolean(s.decisionEnabled);
+    $('decisionFields').hidden = !s.decisionEnabled;
+    $('decisionProvider').value = s.decisionProvider || 'jev';
+    $('decisionKey').value = s.decisionKey || '';
+    $('decisionModel').value = s.decisionModel || '';
+    $('decisionModel').placeholder = decisionPreset ? decisionPreset.model : 'model-id';
+    $('decisionBaseUrl').value = s.decisionBaseUrl || '';
+    $('decisionBaseUrl').placeholder = decisionPreset ? decisionPreset.endpoint : 'https://example.com/v1/systemone';
+    $('decisionCorsProxy').value = s.decisionCorsProxy || '';
+
     const aspectList = $('aspectList');
     aspectList.textContent = '';
     aspectList.setAttribute('role', 'radiogroup');
@@ -1169,6 +1181,27 @@
   $('baseUrl').addEventListener('change', e => { Chat.settings.customBaseUrl = e.target.value.trim(); Chat.saveSettings(); });
   $('apiKey').addEventListener('change', e => { Chat.settings.keys[Chat.settings.provider] = e.target.value.trim(); Chat.saveSettings(); });
   $('modelName').addEventListener('change', e => { Chat.settings.models[Chat.settings.provider] = e.target.value.trim(); Chat.saveSettings(); renderMeta(); });
+
+  bindSetting('decisionEnabled', 'decisionEnabled', 'check', on => { $('decisionFields').hidden = !on; });
+  bindSetting('decisionProvider', 'decisionProvider', 'select', value => {
+    // Each preset has its own endpoint and pinned model, so switching resets
+    // those two fields to the new preset's defaults; the key and the CORS
+    // proxy choice are the user's and stay.
+    const s = Chat.settings;
+    s.decisionModel = '';
+    s.decisionBaseUrl = '';
+    Chat.saveSettings();
+    const preset = typeof DecisionProvider !== 'undefined' && DecisionProvider.presetFor ? DecisionProvider.presetFor(value) : null;
+    $('decisionModel').value = '';
+    $('decisionModel').placeholder = preset ? preset.model : 'model-id';
+    $('decisionBaseUrl').value = '';
+    $('decisionBaseUrl').placeholder = preset ? preset.endpoint : 'https://example.com/v1/systemone';
+    track('decision_provider_changed', { provider: String(value), enabled: Boolean(s.decisionEnabled) });
+  });
+  $('decisionKey').addEventListener('change', e => { Chat.settings.decisionKey = e.target.value.trim(); Chat.saveSettings(); });
+  $('decisionModel').addEventListener('change', e => { Chat.settings.decisionModel = e.target.value.trim(); Chat.saveSettings(); });
+  $('decisionBaseUrl').addEventListener('change', e => { Chat.settings.decisionBaseUrl = e.target.value.trim(); Chat.saveSettings(); });
+  $('decisionCorsProxy').addEventListener('change', e => { Chat.settings.decisionCorsProxy = e.target.value.trim(); Chat.saveSettings(); });
 
   // ── Start: reopen the most recent chat ──
   const recent = Chat.historyIndex()[0];
