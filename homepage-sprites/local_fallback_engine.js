@@ -5,12 +5,12 @@
 // public inference endpoint is retired, not a last-resort error message. Visitors with their own OpenRouter / Groq / custom key still use
 // that provider normally.
 //
-// English turns go through the shared conversation engine
-// (local_dialog_core.js + local_dialog_en.js): ranked ELIZA-style rules,
-// reflected echoes of what the visitor said, short-term memory, follow-ups on
-// the last question asked, and a distinct voice for each built-in persona.
-// Other reply languages keep the authored one-line replies from the shared
-// ChatPrompts bundle until a dialog pack exists for that locale; the engine
+// Turns go through the shared conversation engine
+// (local_dialog_core.js + one local_dialog_<locale>.js pack per language):
+// ranked ELIZA-style rules, reflected echoes of what the visitor said,
+// short-term memory, follow-ups on the last question asked, and a distinct
+// voice for each built-in persona. A locale whose pack has not loaded keeps
+// the authored one-line replies from the shared ChatPrompts bundle; the engine
 // still decides which line fits, so its richer intent list applies there too.
 //
 // The engine covers every id in Sprites.EMOTIONS. No request is made here.

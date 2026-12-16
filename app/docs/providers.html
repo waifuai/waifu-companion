@@ -10,15 +10,17 @@
   <body>
     <div class="nav"><a href="index.html">&larr; Back to Docs</a></div>
     <h1>LLM Providers</h1>
-    <p>Waifu Companion supports multiple LLM providers for AI chat, translation, and summarization. Providers are tried in priority order.</p>
+    <p>Waifu Companion answers chat locally by default. Bring-your-own-key (BYO) LLM providers are optional and tried in priority order when enabled:</p>
 
     <h2>Provider Priority</h2>
     <ol>
-      <li><strong>Groq</strong> - If enabled and configured, Groq is used first</li>
-      <li><strong>OpenRouter</strong> - If Groq is not configured, OpenRouter is used</li>
-      <li><strong>Local Fallback Engine</strong> - If neither provider is available or both fail, a built-in heuristic engine provides basic responses</li>
+      <li><strong>Groq</strong> - If enabled ("Use Groq" checked) and an API key is set, Groq is used first</li>
+      <li><strong>OpenAI-compatible API</strong> - If enabled, with a base URL and API key set (see below)</li>
+      <li><strong>OpenRouter</strong> - If enabled ("Use OpenRouter" checked) and an API key is set</li>
+      <li><strong>Local replies</strong> - The built-in on-device conversation engine. Used when no BYO provider is configured (the default), and for any single turn where the configured provider's request fails. No account, API key, or network is needed.</li>
     </ol>
-    <p>Both Groq and OpenRouter support streaming responses for real-time text feedback.</p>
+    <p>The local engine is an ELIZA-style dialog loop: ranked rules per language (English plus 32 further locales), reflected echoes of what you said, short-term memory of names and topics within the current chat, follow-ups to its last question, and a distinct voice for each persona tone. Starting a new chat, switching chats, clearing the history, or changing persona tone resets that short-term memory.</p>
+    <p>All BYO providers support streaming responses for real-time text feedback.</p>
 
     <h2>Groq</h2>
     <p>Groq provides ultra-fast inference powered by LPU hardware. Default model: <code>llama-3.3-70b-versatile</code>.</p>
@@ -26,7 +28,7 @@
     <h3>Setup</h3>
     <ol>
       <li>Open Settings (gear icon)</li>
-      <li>Navigate to <strong>LLM / OpenRouter</strong> in the AI &amp; Language category</li>
+      <li>Go to <strong>AI &gt; AI Provider</strong></li>
       <li>Check <strong>Use Groq</strong></li>
       <li>Enter your API key (starts with <code>gsk_</code>)</li>
       <li>Set the model name</li>
@@ -52,7 +54,8 @@
     <h3>Setup</h3>
     <ol>
       <li>Open Settings (gear icon)</li>
-      <li>Navigate to <strong>LLM / OpenRouter</strong> in the AI &amp; Language category</li>
+      <li>Go to <strong>AI &gt; AI Provider</strong></li>
+      <li>Check <strong>Use OpenRouter</strong></li>
       <li>Enter your API key (starts with <code>sk-or-v1-</code>)</li>
       <li>Set the primary model name</li>
     </ol>
@@ -61,20 +64,27 @@
     <table>
       <tr><th>Setting</th><th>Description</th></tr>
       <tr><td>API Key</td><td>Your OpenRouter API key from <a href="https://openrouter.ai/">openrouter.ai</a></td></tr>
-      <tr><td>Primary Model</td><td>Main model (e.g., <code>stepfun/step-3.5-flash:free</code>)</td></tr>
-      <tr><td>Fallback Model 1</td><td>Used if primary fails</td></tr>
-      <tr><td>Fallback Model 2</td><td>Used if both primary and fallback 1 fail</td></tr>
+      <tr><td>Primary Model</td><td>Main model (default: <code>nex-agi/nex-n2.5-pro:free</code>)</td></tr>
+      <tr><td>Fallback Model 1</td><td>Used if primary fails (default: <code>nex-agi/nex-n2.5-mini:free</code>)</td></tr>
+      <tr><td>Fallback Model 2</td><td>Used if both primary and fallback 1 fail (default: <code>google/gemma-4-26b-a4b-it:free</code>)</td></tr>
     </table>
+    <p>Each model row has its own enable checkbox; disabled rows are skipped.</p>
 
     <h3>JSON Mode Compatibility</h3>
-    <p>Some models on OpenRouter don't support JSON response format. These are automatically detected and excluded:</p>
-    <ul>
-      <li><code>stepfun/step-3.5-flash:free</code></li>
-      <li><code>stepfun/step-1-flash</code></li>
-    </ul>
+    <p>The app requests structured JSON responses, but there is no per-model exclusion list: if a model replies in plain text instead, the app accepts it as the reply and infers the emotion from the text.</p>
+
+    <h2>OpenAI-Compatible API</h2>
+    <p>Any OpenAI-compatible chat-completions endpoint (hosted or local, e.g. LM Studio) can be used:</p>
+    <ol>
+      <li>Go to <strong>AI &gt; AI Provider</strong> and check <strong>Use OpenAI Compatible API</strong></li>
+      <li><strong>API Base URL</strong>: the endpoint base, without <code>/chat/completions</code> (e.g. <code>http://localhost:1234/v1</code>)</li>
+      <li><strong>API Key</strong>: any value if your local server does not require authentication</li>
+      <li><strong>Model Name</strong>: the model name as expected by your endpoint</li>
+      <li><strong>CORS Proxy URL</strong> (optional): prefix added to requests when the endpoint does not allow browser cross-origin calls directly</li>
+    </ol>
 
     <h2>Error Handling</h2>
-    <p>When no LLM provider is configured or all providers fail, the chat shows a brief connection error message.</p>
+    <p>With no BYO provider configured, local replies simply answer every turn — there is no connection error. If a configured provider's request fails, that one turn is answered by the local engine instead and the next turn tries the provider again. A brief connection-error message appears only in rare cases where the local reply also cannot run (for example the chat support script failed to load — reload the page — or the request/memory is too large, in which case the message tells you to update the conversation summary; your messages are kept either way).</p>
 
     <h2>How It Works</h2>
     <p>The AI system constructs a structured prompt containing:</p>

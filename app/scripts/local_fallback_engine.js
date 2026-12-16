@@ -5,12 +5,12 @@
 // their own Groq / OpenRouter / OpenAI-compatible key still use that provider
 // normally (BYO stays opt-in).
 //
-// English turns go through the shared conversation engine
-// (local_dialog_core.js + local_dialog_en.js): ranked ELIZA-style rules,
-// reflected echoes of what the visitor said, short-term memory, follow-ups on
-// the last question asked, and a distinct voice for each persona tone.
-// Other reply languages keep the authored one-line replies from the shared
-// ChatPrompts bundle until a dialog pack exists for that locale; the engine
+// Turns go through the shared conversation engine
+// (local_dialog_core.js + one local_dialog_<locale>.js pack per language):
+// ranked ELIZA-style rules, reflected echoes of what the visitor said,
+// short-term memory, follow-ups on the last question asked, and a distinct
+// voice for each persona tone. A locale whose pack has not loaded keeps the
+// authored one-line replies from the shared ChatPrompts bundle; the engine
 // still decides which line fits, so its richer intent list applies there too.
 //
 // The keyword list at the bottom is only a safety net for when the shared
@@ -46,8 +46,8 @@
   function dialog(text, language, tone) {
     const core = window.LocalDialog;
     if (!core || !session) return null;
-    // A dialog pack exists only for English for now; other locales fall through
-    // to the authored one-line replies below.
+    // No pack loaded for this locale: fall through to the authored
+    // one-line replies below.
     if (!core.hasPack(language)) return null;
     const out = core.respond(session, text, { voice: VOICE[tone], name: 'Haru', pack: language, now: new Date() });
     if (!out) return null;

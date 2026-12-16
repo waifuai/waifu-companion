@@ -8,21 +8,16 @@
     <link rel="stylesheet" href="docs.css">
   </head>
   <body>
-    <div class="nav"><a href="index.html">&larr; Back to Docs</a>
-<h4>🖼️ Image generation fails</h4>
-<p>A refused prompt (adult content) gets an in-character refusal — try rephrasing. Occasionally a drawing takes longer or fails: the chat stays usable the whole time, and you can simply ask again. The chat window never locks while an image renders.</p>
-</div>
+    <div class="nav"><a href="index.html">&larr; Back to Docs</a></div>
     <h1>Troubleshooting Guide</h1>
 
     <h2>Common Issues</h2>
 
     <h3>Chat Not Working</h3>
     <ol>
-      <li>Check your internet connection</li>
-      <li>Verify API keys are correctly configured in Settings &gt; LLM / OpenRouter</li>
-      <li>Check that at least one provider is enabled (Groq checkbox or OpenRouter key)</li>
-      <li>Try clicking "Go Online" in the chat header</li>
-      <li>Check Debug Panel for error messages</li>
+      <li>Nothing is required for the built-in local replies — they need no account, API key, or (once the page has loaded) connection</li>
+      <li>If you opted into a bring-your-own-key provider, verify its checkbox and API key in Settings &gt; AI &gt; AI Provider (Groq, OpenAI-compatible, or OpenRouter)</li>
+      <li>If a provider request fails, that turn is answered locally instead; check the Debug Panel if replies stop matching the provider you configured</li>
     </ol>
 
     <h3>Groq Provider Issues</h3>
@@ -30,14 +25,14 @@
       <li><strong>API Key Error</strong>: Ensure your key starts with <code>gsk_</code> and is valid at <a href="https://console.groq.com/">console.groq.com</a></li>
       <li><strong>Model Not Found</strong>: Check the model name is correct (e.g., <code>llama-3.3-70b-versatile</code>)</li>
       <li><strong>Rate Limit</strong>: Free tier has rate limits; wait or switch to OpenRouter</li>
-      <li><strong>No Response</strong>: Verify the "Use Groq" checkbox is checked in LLM settings</li>
+      <li><strong>No Response</strong>: Verify the "Use Groq" checkbox is checked in Settings &gt; AI &gt; AI Provider (otherwise the built-in local replies answer instead)</li>
     </ul>
 
     <h3>OpenRouter Issues</h3>
     <ul>
       <li><strong>API Key Error</strong>: Ensure your key starts with <code>sk-or-v1-</code> and has sufficient credits</li>
       <li><strong>Model Not Found</strong>: Model names are case-sensitive; check <a href="https://openrouter.ai/models">openrouter.ai/models</a></li>
-      <li><strong>JSON Errors</strong>: Some models don't support JSON mode; the app falls back to text parsing with emotion detection</li>
+      <li><strong>JSON Errors</strong>: Some models reply in plain text instead of JSON; the app accepts plain text and infers the emotion, so no fix is needed</li>
     </ul>
 
     <h3>Live2D Model Not Loading</h3>
@@ -65,7 +60,7 @@
     </ul>
 
     <h3>Connection Errors</h3>
-    <p>If the AI service is temporarily unavailable, the chat shows a brief error message. Just retry in a moment.</p>
+    <p>If a configured provider is temporarily unavailable, that turn is answered by the built-in local replies — just keep chatting. A brief error message appears only when even the local reply cannot run (chat support failed to load: reload the page; or the request/memory is too large: update the conversation summary). Your messages are kept either way.</p>
 
     <h3>Background Not Loading</h3>
     <ul>
@@ -77,7 +72,7 @@
 
     <h3>Ambient Mode Not Triggering</h3>
     <ul>
-      <li>Verify ambient mode is enabled in Settings &gt; Automation</li>
+      <li>Verify ambient mode is enabled in Settings &gt; AI &gt; Ambient &amp; Queue</li>
       <li>Check the trigger delay setting (default: 10 seconds)</li>
       <li>Ensure an ambient prompt is configured</li>
       <li>Ambient mode only triggers after the AI finishes responding</li>
@@ -110,7 +105,7 @@
       <li><strong>Copy Debug Log</strong>: Copy all debug history to clipboard</li>
       <li><strong>Auto-scroll</strong>: Automatically scroll to newest log entries</li>
     </ul>
-    <p>Access via Settings &gt; Debug Settings.</p>
+    <p>Access via Settings &gt; Advanced &gt; Debug.</p>
 
     <h3>Categorized Log Filtering</h3>
     <p>Logs are automatically categorized:</p>
@@ -130,5 +125,8 @@
       <li>Check the <a href="https://github.com/waifuai/waifu-companion/issues">GitHub issues</a> for known problems</li>
       <li>Visit <a href="https://waifuai.com">waifuai.com</a> for the latest version</li>
     </ol>
+
+    <h3>🖼️ Image generation fails</h3>
+    <p>A refused prompt (adult content) gets an in-character refusal — try rephrasing. Occasionally a drawing takes longer or fails: the chat stays usable the whole time, and you can simply ask again. The chat window never locks while an image renders.</p>
   </body>
 </html>

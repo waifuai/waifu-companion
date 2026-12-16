@@ -3,22 +3,20 @@
 ## Common Issues
 
 ### Chat Not Working
-1. Check your internet connection
-2. Verify API keys are correctly configured in Settings > LLM / OpenRouter
-3. Check that at least one provider is enabled (Groq checkbox or OpenRouter key)
-4. Try clicking "Go Online" in the chat header
-5. Check Debug Panel for error messages
+1. Nothing is required for the built-in local replies — they need no account, API key, or (once the page has loaded) connection
+2. If you opted into a bring-your-own-key provider, verify its checkbox and API key in Settings > AI > AI Provider (Groq, OpenAI-compatible, or OpenRouter)
+3. If a provider request fails, that turn is answered locally instead; check the Debug Panel if replies stop matching the provider you configured
 
 ### Groq Provider Issues
 - **API Key Error**: Ensure your key starts with `gsk_` and is valid at [console.groq.com](https://console.groq.com/)
 - **Model Not Found**: Check the model name is correct (e.g., `llama-3.3-70b-versatile`)
 - **Rate Limit**: Free tier has rate limits; wait or switch to OpenRouter
-- **No Response**: Verify the "Use Groq" checkbox is checked in LLM settings
+- **No Response**: Verify the "Use Groq" checkbox is checked in Settings > AI > AI Provider (otherwise the built-in local replies answer instead)
 
 ### OpenRouter Issues
 - **API Key Error**: Ensure your key starts with `sk-or-v1-` and has sufficient credits
 - **Model Not Found**: Model names are case-sensitive; check [openrouter.ai/models](https://openrouter.ai/models)
-- **JSON Errors**: Some models don't support JSON mode; the app falls back to text parsing with emotion detection
+- **JSON Errors**: Some models reply in plain text instead of JSON; the app accepts plain text and infers the emotion, so no fix is needed
 
 ### Live2D Model Not Loading
 - Verify the model URL points to a valid `.model3.json` file
@@ -39,7 +37,7 @@
 - Check that audio is actually playing (TTS volume not muted)
 
 ### Connection Errors
-If the AI service is temporarily unavailable, the chat shows a brief error message. Just retry in a moment.
+If a configured provider is temporarily unavailable, that turn is answered by the built-in local replies — just keep chatting. A brief error message appears only when even the local reply cannot run (chat support failed to load: reload the page; or the request/memory is too large: update the conversation summary). Your messages are kept either way.
 
 ### Background Not Loading
 - Verify the image URL is publicly accessible
@@ -48,7 +46,7 @@ If the AI service is temporarily unavailable, the chat shows a brief error messa
 - Use the background library for pre-tested images
 
 ### Ambient Mode Not Triggering
-- Verify ambient mode is enabled in Settings > Automation
+- Verify ambient mode is enabled in Settings > AI > Ambient & Queue
 - Check the trigger delay setting (default: 10 seconds)
 - Ensure an ambient prompt is configured
 - Ambient mode only triggers after the AI finishes responding
@@ -76,7 +74,7 @@ The Debug Panel provides detailed logs for troubleshooting:
 - **Copy Debug Log**: Copy all debug history to clipboard
 - **Auto-scroll**: Automatically scroll to newest log entries
 
-Access via Settings > Debug Settings.
+Access via Settings > Advanced > Debug.
 
 ### Categorized Log Filtering
 Logs are automatically categorized:

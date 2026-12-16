@@ -1,14 +1,15 @@
 # LLM Providers
 
-Waifu Companion supports multiple LLM providers for AI chat, translation, and summarization. Providers are tried in priority order.
+Waifu Companion answers chat locally by default. Bring-your-own-key (BYO) LLM providers are optional and tried in priority order when enabled:
 
-## Provider Priority
+1. **Groq** - If enabled ("Use Groq" checked) and an API key is set, Groq is used first
+2. **OpenAI-compatible API** - If enabled, with a base URL and API key set (see below)
+3. **OpenRouter** - If enabled ("Use OpenRouter" checked) and an API key is set
+4. **Local replies** - The built-in on-device conversation engine. Used when no BYO provider is configured (the default), and for any single turn where the configured provider's request fails. No account, API key, or network is needed.
 
-1. **Groq** - If enabled and configured, Groq is used first
-2. **OpenRouter** - If Groq is not configured, OpenRouter is used
-3. **Local Fallback Engine** - If neither provider is available or both fail, a built-in heuristic engine provides basic responses
+The local engine is an ELIZA-style dialog loop: ranked rules per language (English plus 32 further locales), reflected echoes of what you said, short-term memory of names and topics within the current chat, follow-ups to its last question, and a distinct voice for each persona tone. Starting a new chat, switching chats, clearing the history, or changing persona tone resets that short-term memory.
 
-Both Groq and OpenRouter support streaming responses for real-time text feedback.
+All BYO providers support streaming responses for real-time text feedback.
 
 ## Groq
 
@@ -17,7 +18,7 @@ Groq provides ultra-fast inference powered by LPU hardware. Default model: `llam
 ### Setup
 
 1. Open Settings (gear icon)
-2. Navigate to **LLM / OpenRouter** in the AI & Language category
+2. Go to **AI > AI Provider**
 3. Check **Use Groq**
 4. Enter your API key (starts with `gsk_`)
 5. Set the model name
@@ -45,28 +46,39 @@ OpenRouter provides access to a wide variety of LLM models from different provid
 ### Setup
 
 1. Open Settings (gear icon)
-2. Navigate to **LLM / OpenRouter** in the AI & Language category
-3. Enter your API key (starts with `sk-or-v1-`)
-4. Set the primary model name
+2. Go to **AI > AI Provider**
+3. Check **Use OpenRouter**
+4. Enter your API key (starts with `sk-or-v1-`)
+5. Set the primary model name
 
 ### Configuration
 
 | Setting | Description |
 |---------|-------------|
 | API Key | Your OpenRouter API key from [openrouter.ai](https://openrouter.ai/) |
-| Primary Model | Main model (e.g., `stepfun/step-3.5-flash:free`) |
-| Fallback Model 1 | Used if primary fails |
-| Fallback Model 2 | Used if both primary and fallback 1 fail |
+| Primary Model | Main model (default: `nex-agi/nex-n2.5-pro:free`) |
+| Fallback Model 1 | Used if primary fails (default: `nex-agi/nex-n2.5-mini:free`) |
+| Fallback Model 2 | Used if both primary and fallback 1 fail (default: `google/gemma-4-26b-a4b-it:free`) |
+
+Each model row has its own enable checkbox; disabled rows are skipped.
 
 ### JSON Mode Compatibility
 
-Some models on OpenRouter don't support JSON response format. These are automatically detected and excluded:
-- `stepfun/step-3.5-flash:free`
-- `stepfun/step-1-flash`
+The app requests structured JSON responses, but there is no per-model exclusion list: if a model replies in plain text instead, the app accepts it as the reply and infers the emotion from the text.
+
+## OpenAI-Compatible API
+
+Any OpenAI-compatible chat-completions endpoint (hosted or local, e.g. LM Studio) can be used:
+
+1. Go to **AI > AI Provider** and check **Use OpenAI Compatible API**
+2. **API Base URL**: the endpoint base, without `/chat/completions` (e.g. `http://localhost:1234/v1`)
+3. **API Key**: any value if your local server does not require authentication
+4. **Model Name**: the model name as expected by your endpoint
+5. **CORS Proxy URL** (optional): prefix added to requests when the endpoint does not allow browser cross-origin calls directly
 
 ## Error Handling
 
-When no LLM provider is configured or all providers fail, the chat shows a brief connection error message.
+With no BYO provider configured, local replies simply answer every turn — there is no connection error. If a configured provider's request fails, that one turn is answered by the local engine instead and the next turn tries the provider again. A brief connection-error message appears only in rare cases where the local reply also cannot run (for example the chat support script failed to load — reload the page — or the request/memory is too large, in which case the message tells you to update the conversation summary; your messages are kept either way).
 
 ## How It Works
 

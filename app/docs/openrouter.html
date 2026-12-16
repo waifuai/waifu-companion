@@ -10,19 +10,16 @@
   <body>
     <div class="nav"><a href="index.html">&larr; Back to Docs</a></div>
     <h1>OpenRouter Integration</h1>
-    <p>OpenRouter provides access to a wide variety of LLM models through a single API. It is one of two supported LLM providers (the other being <a href="providers.html">Groq</a>).</p>
+    <p>OpenRouter provides access to a wide variety of LLM models through a single API. It is an optional bring-your-own-key provider: chat uses built-in local replies by default, and <a href="providers.html">Groq</a> and any OpenAI-compatible endpoint can also be configured. See <a href="providers.html">providers.html</a> for the full priority order.</p>
 
     <h2>Enabling OpenRouter</h2>
     <ol>
       <li>Open the Settings panel (click the gear icon)</li>
-      <li>Navigate to <strong>LLM / OpenRouter</strong> in the AI &amp; Language category</li>
+      <li>Go to <strong>AI &gt; AI Provider</strong></li>
+      <li>Check <strong>Use OpenRouter</strong></li>
       <li>Enter your API key and model name</li>
     </ol>
-    <p>OpenRouter is used automatically when:</p>
-    <ul>
-      <li>Groq is not enabled or not configured</li>
-      <li>An OpenRouter API key is set</li>
-    </ul>
+    <p>OpenRouter is used when it is enabled and an API key is set, and neither Groq nor an OpenAI-compatible API (both higher priority) is enabled and configured.</p>
 
     <h2>Configuration Options</h2>
 
@@ -34,19 +31,20 @@
     </ul>
 
     <h3>Model Selection</h3>
-    <p><strong>Primary Model</strong>: The main LLM model to use (default: <code>stepfun/step-3.5-flash:free</code>)</p>
+    <p><strong>Primary Model</strong>: The main LLM model to use (default: <code>nex-agi/nex-n2.5-pro:free</code>)</p>
     <p><strong>Fallback Models</strong> (up to 2):</p>
     <ul>
-      <li>First fallback: Used if primary model fails</li>
-      <li>Second fallback: Used if primary and first fallback both fail</li>
+      <li>First fallback: Used if primary model fails (default: <code>nex-agi/nex-n2.5-mini:free</code>)</li>
+      <li>Second fallback: Used if primary and first fallback both fail (default: <code>google/gemma-4-26b-a4b-it:free</code>)</li>
     </ul>
+    <p>Each model row has its own enable checkbox; disabled rows are skipped.</p>
 
     <h3>Example Free Models</h3>
-    <p>Popular free models available on OpenRouter:</p>
+    <p>The current defaults are free models:</p>
     <ul>
-      <li><code>stepfun/step-3.5-flash:free</code></li>
-      <li><code>nvidia/nemotron-3-super-120b-a12b:free</code></li>
-      <li><code>qwen/qwen3.6-plus-preview:free</code></li>
+      <li><code>nex-agi/nex-n2.5-pro:free</code></li>
+      <li><code>nex-agi/nex-n2.5-mini:free</code></li>
+      <li><code>google/gemma-4-26b-a4b-it:free</code></li>
     </ul>
 
     <h2>Features</h2>
@@ -55,11 +53,7 @@
     <p>Both streaming and non-streaming completions are supported. Streaming provides real-time character-by-character text feedback for a more natural conversation flow.</p>
 
     <h3>JSON Mode</h3>
-    <p>The API requests structured JSON responses for chat. Some models don't support JSON response format and are automatically handled:</p>
-    <ul>
-      <li><code>stepfun/step-3.5-flash:free</code></li>
-      <li><code>stepfun/step-1-flash</code></li>
-    </ul>
+    <p>The API requests structured JSON responses for chat. There is no per-model exclusion list: if a model replies in plain text instead of JSON, the app accepts it as the reply and infers the emotion from the text.</p>
 
     <h3>Request Headers</h3>
     <p>OpenRouter requests include standard headers for tracking:</p>
@@ -81,7 +75,7 @@
 
     <h2>API Wrapper</h2>
     <p>The OpenRouter integration is implemented as a standalone module (<code>openrouter.js</code>) with a consistent interface:</p>
-    <pre><code>window.OpenRouterAPI.isConfigured()    // Returns true if API key is set
+    <pre><code>window.OpenRouterAPI.isConfigured()    // True when enabled, an API key is set, and at least one model row is enabled
 window.OpenRouterAPI.createCompletion({ messages, json })
 window.OpenRouterAPI.createCompletionStream({ messages, json })</code></pre>
 
@@ -89,8 +83,8 @@ window.OpenRouterAPI.createCompletionStream({ messages, json })</code></pre>
     <ul>
       <li><strong>API Key Error</strong>: Ensure your key is valid and has sufficient credits</li>
       <li><strong>Model Not Found</strong>: Check the model name is correct (case-sensitive)</li>
-      <li><strong>Fallback Not Working</strong>: Ensure fallback models are properly configured in settings</li>
-      <li><strong>JSON Parse Errors</strong>: Some models may return plain text instead of JSON; the app handles this with emotion detection fallback</li>
+      <li><strong>Fallback Not Working</strong>: Ensure "Use OpenRouter" is checked, the fallback rows are enabled, and their model names are set</li>
+      <li><strong>JSON Parse Errors</strong>: Some models may return plain text instead of JSON; the app accepts plain text and infers the emotion from it, so no action is needed. If every OpenRouter model fails, that turn is answered by the built-in local replies</li>
       <li><strong>Rate Limits</strong>: Free models have rate limits; try a different model or add credits</li>
     </ul>
     <p>See <a href="troubleshooting.html">troubleshooting.html</a> for general troubleshooting.</p>
