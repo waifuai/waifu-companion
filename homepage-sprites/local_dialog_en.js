@@ -17,13 +17,6 @@
   const NOT_A_NAME = new Set('I A An The My Me So Ok Okay Fine Good Great Bad Sad Sorry Happy Tired Sure Yes No Not Thanks Thank Hello Hi Hey There This That Here Really Pretty Very Just Still Also Because Today Tomorrow Yesterday Nothing Something Everything Enough Right True Wrong'.split(' '));
 
   const rules = [
-    R('crisis', 'offline.distress', 'sad', 100, [
-      P("* (kill myself|killing myself|suicide|want to die|end my life|end it all|better off dead|hurt myself|cut myself|self harm|not want to be here|not want to live|not want to be alive)", [
-        "I'm really glad you told me. You matter to me, and you deserve support from people who can be there for you. Please reach out to a crisis line or someone you trust right now.",
-        "Thank you for trusting me with that. I'm here and I'm not going anywhere, but please also tell a person you trust or contact a crisis line today. You don't have to carry this alone.",
-        "That scares me a little, because I care about you. Please talk to someone who can help, such as a crisis line, a doctor or a friend, and if you want, stay here and talk with me while you do."
-      ])
-    ]),
     R('insult', 'offline.generic', 'annoyed', 70, [
       P("(you are|you're) (stupid|dumb|useless|boring|annoying|ugly|trash|an idiot|a bot|a machine|the worst)", [
         "Ouch. I'm doing my best here. Tell me what I got wrong and I'll try again.",

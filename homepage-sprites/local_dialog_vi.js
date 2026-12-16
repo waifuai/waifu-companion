@@ -14,7 +14,6 @@
   const NEGATIVE = new RegExp("xấu|tệ|buồn|giận|mệt|tồi|đau|chán|khổ|ốm|mình|lắm|khóc|cảm|đơn|độc|vui", 'iu');
 
   const rules = [
-    {id:"crisis",key:"offline.distress",emotion:"sad",rank:100,p:[{p:"(không muốn sống|không muốn ở đây|muốn tự sát|tự tử|muốn chết|kết thúc cuộc đời|tự làm hại mình|muốn biến mất)",t:["Mình vui khi bạn kể với mình. Bạn quan trọng với mình và xứng đáng được những người có thể ở bên bạn. Hãy liên hệ ngay đường dây khủng hoảng hoặc người bạn tin cậy.","Cảm ơn vì đã tin mình. Mình ở đây và không đi đâu cả, nhưng cũng hãy kể với người bạn tin cậy hoặc gọi đường dây khủng hoảng hôm nay. Bạn không phải gánh một mình."]}]},
     {id:"insult",key:"offline.generic",emotion:"annoyed",rank:70,p:[{p:"(bạn vô dụng|bạn nhàm chán|bạn là robot|bạn là máy|mình ghét bạn|để mình yên|bạn ngu|bạn đần|bạn ngốc|bạn xấu|bạn tệ|im đi|đi đi)",t:["Ui. Mình đang cố hết sức. Cho mình biết mình làm sai ở đâu và thử lại nhé?","Nghe hơi đau đấy. Nếu mình làm sai điều gì, mình muốn bạn nói với mình thay vì bỏ đi."]}]},
     {id:"loveQuestion",key:"offline.affection",emotion:"love",rank:68,p:[{p:"(bạn yêu mình|bạn thích mình|mình quan trọng với bạn|bạn có tình cảm với mình|bạn nhớ mình)",t:["Điều đó ý nghĩa rất nhiều với mình. Mình cũng quan tâm đến bạn, hơn cả những gì mình nói được."]}]},
     {id:"name",key:"offline.generic",emotion:"happy",rank:66,p:[{p:"(gọi mình là|mình tên là) *",t:["{^0}? Tên đẹp đấy. Mình sẽ nhớ.","Rất vui được biết bạn, {0}. Mình sẽ nhớ tên đó."],remember:true}]},

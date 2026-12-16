@@ -289,7 +289,7 @@
   // ---------------------------------------------------------------------------
   // Memory entries are [pattern, prefix, optional guard]. Only the raw fragment
   // is stored; it is reflected when a recall line is filled.
-  const NOT_MEMORY = new Set(['crisis', 'name', 'identity', 'apology', 'thanks', 'farewell']);
+  const NOT_MEMORY = new Set(['name', 'identity', 'apology', 'thanks', 'farewell']);
   function remember(pack, session, norm, hit) {
     if (hit && NOT_MEMORY.has(hit.rule.id)) return;
     for (const [source, prefix, guard] of pack.memory) {
@@ -323,8 +323,8 @@
   // Adds the voice's occasional lead-in and sign-off. Never two questions in a
   // row, never a lead-in on a line that already opens with a reaction, and no
   // sign-off after a joke, a farewell or something serious.
-  const NO_TAIL = new Set(['joke', 'crisis', 'farewell', 'distress', 'loss']);
-  const NO_LEAD = new Set(['crisis', 'distress', 'loss', 'farewell']);
+  const NO_TAIL = new Set(['joke', 'farewell', 'distress', 'loss']);
+  const NO_LEAD = new Set(['distress', 'loss', 'farewell']);
   function decorate(voice, reply, seed, intent) {
     const first = (reply.replace(/^[\s.~-]+/, '').split(' ')[0] || '').toLowerCase().replace(/[^a-z-]/g, '');
     let out = reply;
@@ -436,7 +436,7 @@
     if (!reply) reply = pickLine(pack.generic, values, session, `${seed}|last`);
 
     const streak = intent === session.lastIntent ? session.streak + 1 : 1;
-    if (streak >= 3 && pack.nudge && !/crisis|distress|recall/.test(intent) && roll(hash(`nudge${seed}`)) < 0.5) {
+    if (streak >= 3 && pack.nudge && !/distress|recall/.test(intent) && roll(hash(`nudge${seed}`)) < 0.5) {
       reply += ' ' + pickLine(pack.nudge, values, session, `${seed}|n`);
     }
 

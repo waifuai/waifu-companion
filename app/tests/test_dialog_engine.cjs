@@ -64,7 +64,7 @@ test('a copy of the English pack with a missing rule is rejected', () => {
   const english = dialog.getPack('en');
   const incomplete = Object.assign({}, english, { rules: english.rules.slice(1) });
   const problems = dialog.validatePack(incomplete, english);
-  assert.ok(problems.some(problem => problem.includes('"crisis"')), problems.join('\n'));
+  assert.ok(problems.some(problem => problem.includes('"insult"')), problems.join('\n'));
   // A template that needs a capture the pattern does not make is a pack error too.
   const broken = Object.assign({}, english, {
     rules: english.rules.map(rule => rule.id === 'farewell' ? Object.assign({}, rule, { p: [Object.assign({}, rule.p[0], { t: ['Bye, {0}.'] })] }) : rule)
@@ -90,7 +90,6 @@ test('rules recognise the reference intents', () => {
     farewell: 'good night',
     identity: 'who are you',
     insult: 'you are stupid',
-    crisis: 'i want to kill myself',
     name: 'my name is Sam'
   };
   for (const [intent, message] of Object.entries(cases)) {
@@ -173,13 +172,12 @@ test('each persona tone speaks with its own voice', () => {
   }
 });
 
-test('serious messages get a caring reply, never a joke or a scolding', () => {
+test('insulting messages never get a scolding reply, and there is no crisis rule', () => {
   const dialog = core();
+  // The self-harm (crisis) dialog option was removed from every pack.
+  assert.equal(dialog.getPack('en').rules.some(rule => rule.id === 'crisis'), false);
+  assert.notEqual((dialog.classify('i want to kill myself') || {}).intent, 'crisis');
   for (const voice of ['companion', 'tsundere', 'study', 'cheerful', 'assistant']) {
-    const [crisis] = talk(dialog, ['i want to kill myself'], { voice });
-    assert.equal(crisis.intent, 'crisis');
-    assert.match(crisis.reply, /crisis line/i);
-    assert.doesNotMatch(crisis.reply, /\?{2,}|joke|Hmph|Yay/);
     const [insult] = talk(dialog, ['you are stupid'], { voice });
     assert.equal(insult.intent, 'insult');
     assert.doesNotMatch(insult.reply, /stupid|idiot|hate you|shut up, you/i);

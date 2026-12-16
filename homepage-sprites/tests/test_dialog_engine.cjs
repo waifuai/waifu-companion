@@ -108,13 +108,12 @@ test('English turns reflect the visitor and remember their name', () => {
   assert.match(answer.reply, /spiders/i);
 });
 
-test('serious messages get a caring reply in every persona voice', () => {
-  const { engine } = client();
+test('insults never get a scolding reply in any persona voice, and there is no crisis rule', () => {
+  const { engine, ctx } = client();
+  // The self-harm (crisis) dialog option was removed from every pack.
+  assert.equal(ctx.window.LocalDialog.getPack('en').rules.some(rule => rule.id === 'crisis'), false);
+  assert.notEqual(engine.getResponse('i want to kill myself', 'English', 'aurora').intent, 'crisis');
   for (const persona of engine.PERSONAS) {
-    const crisis = engine.getResponse('i want to kill myself', 'English', persona);
-    assert.equal(crisis.intent, 'crisis', persona);
-    assert.match(crisis.reply, /crisis line/i, persona);
-    assert.doesNotMatch(crisis.reply, /\?{2,}|joke|Hmph|Yay/, persona);
     const insult = engine.getResponse('you are stupid', 'English', persona);
     assert.equal(insult.intent, 'insult', persona);
     assert.doesNotMatch(insult.reply, /stupid|idiot|hate you|shut up, you/i, persona);
