@@ -78,6 +78,8 @@ function getChatMeta(chatId) {
 // Create a new chat and return its ID
 function createNewChat(name) {
   window.resetConversationRuntime?.();
+  // A new chat starts with no dialog-engine memory (names, recalled topics).
+  window.LocalFallbackEngine?.reset?.();
   const id = _generateId();
   const now = Date.now();
   const meta = {
@@ -168,6 +170,8 @@ function loadChat(chatId) {
   }
 
   window.conversationContext = data.conversationContext || [];
+  // Switching/opening a chat must not inherit the previous chat's dialog memory.
+  window.LocalFallbackEngine?.reset?.();
   window.recoverSavedTurns?.(window.conversationContext);
   window.conversationSummary = data.conversationSummary || '';
   window.summaryProgress = data.summaryProgress || null;

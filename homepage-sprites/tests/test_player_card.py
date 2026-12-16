@@ -95,12 +95,18 @@ class PlayerCardTests(unittest.TestCase):
                     const original = Sprites.setEmotion;
                     Sprites.setEmotion = name => { emotionCalls.push(name); return original(name); };
                 }""")
-                expected = self.page.evaluate('(text) => LocalFallbackEngine.getResponse(text).reply', text)
+                # The dialog engine is stateful, so pre-evaluating getResponse
+                # here would change the very reply the send then produces;
+                # send first (fresh page = fresh session) and check the
+                # independently expected emotion plus the shown reply.
                 self.page.locator('#msgInput').fill(text)
                 self.page.locator('#sendBtn').click()
                 self.page.wait_for_function('() => !Chat.busy')
                 self.assertEqual(self.page.evaluate('emotionCalls'), [emotion])
-                self.assertIn(expected, self.page.locator('.msg.assistant:not(.typing)').last.inner_text())
+                reply = self.page.locator('.msg.assistant:not(.typing)').last.inner_text()
+                self.assertTrue(reply.strip(), reply)
+                self.assertNotIn('{', reply)
+                self.assertNotIn('}', reply)
                 self.assertFalse(self.calls)
                 self.assertFalse(self.retired_requests)
                 self.assertFalse(self.errors, self.errors)
@@ -130,7 +136,7 @@ class PlayerCardTests(unittest.TestCase):
         fallback = next(event for event in events if event[1] == 'offline_fallback_reply')
         params = fallback[2]
         self.assertEqual(params['app_source'], 'homepage-sprites')
-        self.assertEqual(params['engine'], 'local-template-v2')
+        self.assertEqual(params['engine'], 'local-dialog-v4')
         self.assertEqual(params['persona'], 'aurora')
         self.assertEqual(params['emotion'], 'happy')
         self.assertEqual(params['pattern'], 'offline.greeting')
@@ -144,8 +150,8 @@ class PlayerCardTests(unittest.TestCase):
         self.page.locator('#sendBtn').click()
         self.page.wait_for_function('() => !Chat.busy')
         reply = self.page.locator('.msg.assistant:not(.typing)').last.inner_text()
-        self.assertTrue(reply.startswith('Hmph—'), reply)
-        self.assertIn('Not that I care or anything.', reply)
+        self.assertTrue(reply.startswith('Hmph'), reply)
+        self.assertIn("wasn't waiting", reply)
         self.assertFalse(self.calls)
         self.assertFalse(self.retired_requests)
         self.assertFalse(self.errors, self.errors)

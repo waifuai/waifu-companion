@@ -261,6 +261,9 @@ function clearChatHistory() {
   // transcript and its result is written back after the clear.
   if (typeof window.resetConversationRuntime === 'function') window.resetConversationRuntime();
 
+  // Clearing the chat also forgets the dialog engine's short-term memory.
+  window.LocalFallbackEngine?.reset?.();
+
   // Reset current chat data in-place
   chatHistory.innerHTML = '';
   conversationContext = [];

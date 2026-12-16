@@ -28,6 +28,9 @@ function runtime({ provider = null, withEngine = true, locale = 'en', withPrompt
     vm.runInContext(readFileSync(path.join(__dirname, '../../i18n/chat_prompts.js'), 'utf8'), context);
   }
   if (withEngine) {
+    // The page loads the shared conversation engine before the app adapter.
+    vm.runInContext(readFileSync(path.join(__dirname, '../scripts/local_dialog_core.js'), 'utf8'), context);
+    vm.runInContext(readFileSync(path.join(__dirname, '../scripts/local_dialog_en.js'), 'utf8'), context);
     vm.runInContext(readFileSync(path.join(__dirname, '../scripts/local_fallback_engine.js'), 'utf8'), context);
   }
   vm.runInContext(readFileSync(path.join(__dirname, '../scripts/ai_interface.js'), 'utf8'), context);
@@ -104,7 +107,10 @@ test('fallback replies follow the requested reply language across every locale',
   for (const code of catalog) {
     const greeting = r.window.LocalFallbackEngine.getResponse('hello', code);
     assert.equal(greeting.isFallback, true, code);
-    assert.equal(greeting.reply, dicts[code]['offline.greeting'], code);
+    // English is answered by the conversation engine; every other locale still
+    // gets its authored one-line greeting until a dialog pack exists for it.
+    if (code === 'en') assert.equal(greeting.intent, 'greeting', code);
+    else assert.equal(greeting.reply, dicts[code]['offline.greeting'], code);
   }
 });
 

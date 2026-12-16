@@ -396,7 +396,16 @@ const Chat = (() => {
     save(KEY.history, list);
   }
 
+  // The local dialog engine keeps one short-term session (names, recalled
+  // topics, the last question asked). Starting or opening a different
+  // conversation must not inherit it, so forget it at those boundaries.
+  function resetLocalDialog() {
+    try { if (typeof window !== 'undefined') window.LocalFallbackEngine?.reset?.(); }
+    catch (e) { /* local dialog memory is best-effort */ }
+  }
+
   function newConversation() {
+    resetLocalDialog();
     stop('interrupted', true);
     currentTurn = null;
     busy = false;
@@ -414,6 +423,7 @@ const Chat = (() => {
   function openConversation(id) {
     const data = load(KEY.conv + id, null);
     if (!Array.isArray(data)) return null;
+    resetLocalDialog();
     stop('interrupted', true);
     currentTurn = null;
     busy = false;

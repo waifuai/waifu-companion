@@ -5,7 +5,12 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
-const locales = path.join(root, 'i18n/locales');
+// The homepage copy keeps i18n/ beside itself; the published waifu-sprites
+// app loads the site-root bundle at ../i18n/. Resolve whichever layout this
+// copy uses (this file is byte-identical in both trees).
+const i18nAt = rel => ['i18n/' + rel, '../i18n/' + rel]
+  .map(r => path.join(root, r)).find(p => fs.existsSync(p));
+const locales = path.join(root, fs.existsSync(path.join(root, 'i18n/locales')) ? 'i18n/locales' : '../i18n/locales');
 
 function client(locale = 'en') {
   const store = new Map();
@@ -18,8 +23,10 @@ function client(locale = 'en') {
     localStorage: { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: k => store.delete(k) },
   });
   ctx.window.ConversationBudget = require('../context_budget.js');
-  vm.runInContext(fs.readFileSync(path.join(root, 'i18n/chat_prompts.js'), 'utf8'), ctx);
+  vm.runInContext(fs.readFileSync(i18nAt('chat_prompts.js'), 'utf8'), ctx);
   vm.runInContext(fs.readFileSync(path.join(root, 'prompt_translations.js'), 'utf8'), ctx);
+  vm.runInContext(fs.readFileSync(path.join(root, 'local_dialog_core.js'), 'utf8'), ctx);
+  vm.runInContext(fs.readFileSync(path.join(root, 'local_dialog_en.js'), 'utf8'), ctx);
   vm.runInContext(fs.readFileSync(path.join(root, 'local_fallback_engine.js'), 'utf8'), ctx);
   vm.runInContext(fs.readFileSync(path.join(root, 'chat.js'), 'utf8') + '\nthis.chat = Chat;', ctx);
   ctx.WaifuI18n = { locale };
@@ -101,19 +108,23 @@ test('the local engine can reach every sprite emotion', () => {
 test('each built-in persona gives the same intent a distinct voice', () => {
   const { ctx } = client();
   const engine = ctx.window.LocalFallbackEngine;
+  // Switching persona starts a fresh conversation, so each one answers the greeting.
   const replies = Object.fromEntries(engine.PERSONAS.map(p =>
     [p, engine.getResponse('hello', 'English', p)]));
-  assert.match(replies.aurora.reply, /glad you're here/);
-  assert.match(replies.tsundere.reply, /^Hmph—/);
-  assert.match(replies.tsundere.reply, /Not that I care or anything\.$/);
-  assert.match(replies.study.reply, /^Okay, let's break it down\./);
-  assert.ok(replies.assistant.reply.length < replies.aurora.reply.length);
-  assert.equal(replies.assistant.reply, "Hey! I'm really glad you're here.");
+  for (const result of Object.values(replies)) {
+    assert.equal(result.intent, 'greeting', result.persona);
+    assert.equal(result.engine, 'local-dialog-v4');
+  }
+  assert.match(replies.aurora.reply, /glad you're here|hear from you again|hoping you'd come talk/i);
+  assert.match(replies.tsundere.reply, /Hmph|wrong idea/);
+  assert.match(replies.study.reply, /focus/i);
+  assert.equal(replies.assistant.reply, 'Hello. How can I help?');
   assert.equal(replies.custom.reply, replies.aurora.reply);
-  for (const result of Object.values(replies)) assert.equal(result.engine, 'local-template-v2');
+  assert.equal(new Set(Object.values(replies).map(r => r.reply)).size, 4);
   const identity = engine.getResponse('who are you', 'English', 'study').reply;
-  assert.match(identity, /Study buddy/);
+  assert.match(identity, /study buddy/i);
   assert.doesNotMatch(identity, /Haru/);
+  assert.match(engine.getResponse('who are you', 'English', 'aurora').reply, /Aurora/);
 });
 
 test('local replies use the reply language bundle, including persona flair', () => {

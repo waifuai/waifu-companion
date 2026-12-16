@@ -5,21 +5,74 @@
 // public inference endpoint is retired, not a last-resort error message. Visitors with their own OpenRouter / Groq / custom key still use
 // that provider normally.
 //
-// The engine covers every id in Sprites.EMOTIONS and gives each built-in
-// persona its own voice. Base replies come from the shared ChatPrompts bundle
-// (33 locales), so a local turn stays in the visitor's reply language; the
-// persona flair strings are local data too. No request is made here.
+// English turns go through the shared conversation engine
+// (local_dialog_core.js + local_dialog_en.js): ranked ELIZA-style rules,
+// reflected echoes of what the visitor said, short-term memory, follow-ups on
+// the last question asked, and a distinct voice for each built-in persona.
+// Other reply languages keep the authored one-line replies from the shared
+// ChatPrompts bundle until a dialog pack exists for that locale; the engine
+// still decides which line fits, so its richer intent list applies there too.
+//
+// The engine covers every id in Sprites.EMOTIONS. No request is made here.
 (function () {
   const word = source => new RegExp(`(?<![\\p{L}])(?:${source})(?![\\p{L}])`, 'iu');
 
   const EMOTIONS = ['happy', 'funny', 'empathetic', 'curious', 'confused', 'amazed',
     'sorry', 'found_it', 'annoyed', 'overwhelmed', 'planning', 'love'];
   const PERSONAS = ['aurora', 'tsundere', 'study', 'assistant', 'custom'];
-  const ENGINE = 'local-template-v2';
+  const ENGINE = 'local-dialog-v4';
 
-  // Ordered from the most specific intent to the broad ones. Each entry maps
-  // to one sprite emotion and one localized offline.* key. The inline strings
-  // are a safety net when the prompt bundle is unavailable.
+  // Which engine voice each built-in persona speaks with.
+  const VOICE = { aurora: 'companion', custom: 'companion', tsundere: 'tsundere', study: 'study', assistant: 'assistant' };
+
+  // The engine names feelings more finely than the twelve sprite emotions.
+  const EMOTION_MAP = {
+    happy: 'happy', love: 'love', funny: 'funny', excited: 'amazed', found_it: 'found_it',
+    amazed: 'amazed', surprised: 'amazed',
+    sad: 'empathetic', empathetic: 'empathetic', sorry: 'sorry', overwhelmed: 'overwhelmed',
+    confused: 'confused', curious: 'curious', thoughtful: 'curious', annoyed: 'annoyed',
+    planning: 'planning', neutral: 'curious'
+  };
+  // A few intents carry their own sprite expression regardless of feeling.
+  const INTENT_EMOTION = { howAreYou: 'curious' };
+  const mapEmotion = (emotion, intent) => (INTENT_EMOTION[intent] || EMOTIONS.includes(emotion) && emotion
+    || EMOTION_MAP[emotion] || 'curious');
+
+  // ---------------------------------------------------------------------------
+  // Shared conversation engine
+  // ---------------------------------------------------------------------------
+  const session = window.LocalDialog ? window.LocalDialog.createSession() : null;
+  // Each persona remembers only its own conversation, so switching character
+  // starts the new one fresh instead of continuing the previous one's chat.
+  let lastPersona = null;
+
+  function dialog(text, language, persona) {
+    const core = window.LocalDialog;
+    if (!core || !session || !core.hasPack(language)) return null;
+    const out = core.respond(session, text, {
+      voice: VOICE[persona], name: persona === 'custom' ? '' : personaName(persona), pack: language, now: new Date()
+    });
+    if (!out) return null;
+    return {
+      reply: out.reply,
+      emotion: mapEmotion(out.emotion, out.intent),
+      isFallback: true,
+      pattern: out.key,
+      intent: out.intent,
+      persona,
+      engine: ENGINE
+    };
+  }
+
+  function classify(text) {
+    const core = window.LocalDialog;
+    if (!core) return null;
+    try { return core.classify(text); } catch (e) { return null; }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Authored one-line replies (non-English locales, and the no-engine safety net)
+  // ---------------------------------------------------------------------------
   const PATTERNS = [
     { key: 'offline.greeting', emotion: 'funny',
       regex: word('haha|hehe|lol|lmao|joke|jokes|funny|hilarious|comedy|make me laugh|笑|ㅋㅋ'),
@@ -123,14 +176,10 @@
     }
     return result.trim();
   }
-  function applyPersona(reply, persona, text, language) {
+  function applyPersona(reply, persona, language) {
     const body = String(reply).trim();
-    if (persona === 'tsundere') {
-      const [lead, tail] = flair('offline.tsundereFlair', language);
-      return [lead, body, tail].filter(Boolean).join(' ').trim();
-    }
-    if (persona === 'study') {
-      const [lead, tail] = flair('offline.studyFlair', language);
+    if (persona === 'tsundere' || persona === 'study') {
+      const [lead, tail] = flair(`offline.${persona}Flair`, language);
       return [lead, body, tail].filter(Boolean).join(' ').trim();
     }
     if (persona === 'assistant') return firstSentence(body);
@@ -153,14 +202,36 @@
     EMOTIONS,
     PERSONAS,
     ENGINE,
+    // Forgets the conversation memory (names, recalled topics, last question).
+    reset() { if (session) Object.assign(session, window.LocalDialog.createSession()); },
     getResponse(message, language, persona) {
       const text = String(message || '').trim();
       const activePersona = currentPersona(persona);
-      const match = PATTERNS.find(pattern => pattern.regex.test(text));
-      const chosen = match || { key: GENERIC_KEY, emotion: 'curious', responses: GENERIC };
+      if (session && activePersona !== lastPersona) {
+        Object.assign(session, window.LocalDialog.createSession());
+        lastPersona = activePersona;
+      }
+      const t = resolveLanguage(language);
+      const locale = t ? t.locale : 'en';
+
+      const english = dialog(text, locale, activePersona);
+      if (english) return english;
+
+      // Authored one-line replies: the engine picks the intent when it is
+      // loaded, otherwise the keyword safety net does.
+      const hit = classify(text);
+      let chosen;
+      if (hit) {
+        chosen = { key: hit.key, emotion: mapEmotion(hit.emotion, hit.intent), responses: PATTERNS.filter(p => p.key === hit.key) };
+        chosen.responses = chosen.responses.flatMap(p => p.responses);
+      } else {
+        chosen = PATTERNS.find(pattern => pattern.regex.test(text)) ||
+          { key: GENERIC_KEY, emotion: 'curious', responses: GENERIC };
+      }
+      if (!chosen.responses.length) chosen.responses = GENERIC;
       const base = responseFor(chosen.key, chosen.responses, text, language, activePersona);
       return {
-        reply: applyPersona(base, activePersona, text, language),
+        reply: applyPersona(base, activePersona, language),
         emotion: chosen.emotion,
         isFallback: true,
         pattern: chosen.key,

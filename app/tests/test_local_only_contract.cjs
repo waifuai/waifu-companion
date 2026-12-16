@@ -23,6 +23,9 @@ function runtime({ persona = '', corePersona = '', withPrompts = true } = {}) {
   });
   context.WaifuI18n = { locale: 'en' };
   if (withPrompts) vm.runInContext(read('../i18n/chat_prompts.js'), context);
+  // The page loads the shared conversation engine before the app adapter.
+  vm.runInContext(read('scripts/local_dialog_core.js'), context);
+  vm.runInContext(read('scripts/local_dialog_en.js'), context);
   vm.runInContext(read('scripts/local_fallback_engine.js'), context);
   vm.runInContext(read('scripts/waifu_proxy.js'), context);
   vm.runInContext(read('scripts/ai_interface.js'), context);
@@ -59,7 +62,7 @@ test('all six main-app emotions are reachable through deterministic patterns', (
     assert.ok(r.window.LocalFallbackEngine.EMOTIONS.includes(result.emotion));
     assert.equal(result.isFallback, true);
     assert.equal(result.persona, 'assistant');
-    assert.equal(result.engine, 'local-template-v3');
+    assert.equal(result.engine, 'local-dialog-v4');
     seen.add(result.emotion);
   }
   assert.equal(seen.size, 6);
@@ -98,7 +101,7 @@ test('GA4 fallback event carries metadata only, never message or persona text', 
   const event = r.calls.events.find(e => e.name === 'offline_fallback_reply');
   assert.ok(event, 'offline_fallback_reply event was emitted');
   const d = event.data;
-  assert.equal(d.engine, 'local-template-v3');
+  assert.equal(d.engine, 'local-dialog-v4');
   assert.equal(d.persona, 'tsundere');
   assert.equal(d.pattern, 'offline.generic');
   assert.equal(d.emotion, 'neutral');
