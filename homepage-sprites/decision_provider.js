@@ -101,7 +101,7 @@ const DecisionProvider = (() => {
   };
 
   const PRESETS = {
-    jev: { label: 'TypeSafe Jev', transport: 'systemone', endpoint: 'https://api.typesafe.ai/v1/systemone', model: 'jev-1.14.0' },
+    jev: { label: 'TypeSafe Jev', transport: 'systemone', endpoint: 'https://api.typesafe.ai/v1/systemone', model: 'jev-1.16.0' },
     gemini: { label: 'Google Gemini Decision', transport: 'gemini', endpoint: 'https://generativelanguage.googleapis.com/v1beta/decisions', model: 'gemini-decision-2' },
     subq: { label: 'SubQ Snap', transport: 'systemone', endpoint: 'https://api.subq.ai/v1/systemone', model: 'subq-snap-1.3' },
   };

@@ -72,7 +72,7 @@ test('jev preset posts the System-One shape with Bearer auth and returns both an
   assert.equal(url, 'https://api.typesafe.ai/v1/systemone');
   assert.equal(init.headers.Authorization, 'Bearer test-decision-key');
   const body = JSON.parse(init.body);
-  assert.equal(body.model, 'jev-1.14.0');
+  assert.equal(body.model, 'jev-1.16.0');
   assert.equal(body.state.reply, EMOTION_STATE.reply);
   assert.equal(body.state.conversation_language, 'en-US');
   assert.deepEqual(Object.keys(body.state).sort(), ['conversation_language', 'recent_context', 'reply', 'user_message']);

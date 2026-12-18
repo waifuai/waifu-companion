@@ -171,7 +171,7 @@ AppState.openaiCompatibleCorsProxy = '';
 AppState.useDecisionModel = false;
 AppState.decisionProvider = 'jev';
 AppState.decisionApiKey = '';
-AppState.decisionModel = 'jev-1.14.0';
+AppState.decisionModel = 'jev-1.16.0';
 AppState.decisionBaseUrl = '';
 AppState.decisionCorsProxy = '';
 
